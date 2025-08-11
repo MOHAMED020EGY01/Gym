@@ -1,0 +1,50 @@
+<svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    .power-logo {
+      fill: #0d6efd;
+    }
+    .power-logo-circle {
+      fill: none;
+      stroke: #0d6efd;
+      stroke-width: 8;
+    }
+    @media (prefers-color-scheme: light) {
+      .power-logo {
+        fill: #0d6efd;
+      }
+      .power-logo-circle {
+        stroke: #0d6efd;
+      }
+    }
+    @media (prefers-color-scheme: dark) {
+      .power-logo {
+        fill: #0d6efd;
+      }
+      .power-logo-circle {
+        stroke: #0d6efd;
+      }
+    }
+  </style>
+  
+  <!-- Outer Circle -->
+  <circle cx="100" cy="100" r="90" class="power-logo-circle" />
+  
+  <!-- Dumbbell design -->
+  <g class="power-logo">
+    <!-- Left weight -->
+    <circle cx="45" cy="100" r="25" />
+    
+    <!-- Bar -->
+    <rect x="45" y="90" width="110" height="20" rx="5" />
+    
+    <!-- Right weight -->
+    <circle cx="155" cy="100" r="25" />
+    
+    <!-- Inner circles -->
+    <circle cx="45" cy="100" r="10" fill="white" />
+    <circle cx="155" cy="100" r="10" fill="white" />
+  </g>
+  
+  <!-- "PowerFit" text - Not visible on dark theme for contrast -->
+  <text x="100" y="190" font-family="Arial, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#0d6efd">POWERFIT</text>
+</svg>

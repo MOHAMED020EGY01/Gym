@@ -1,0 +1,385 @@
+/* PowerFit Gym - Custom CSS Styles */
+
+/*--------------------------------------------------------------
+# General Styles
+--------------------------------------------------------------*/
+:root {
+    --bs-primary-rgb: 13, 110, 253;
+    --bs-primary: #0d6efd;
+    --bs-secondary-rgb: 108, 117, 125;
+    --bs-secondary: #6c757d;
+    --bs-success-rgb: 25, 135, 84;
+    --bs-success: #198754;
+    --bs-info-rgb: 13, 202, 240;
+    --bs-info: #0dcaf0;
+    --bs-warning-rgb: 255, 193, 7;
+    --bs-warning: #ffc107;
+    --bs-danger-rgb: 220, 53, 69;
+    --bs-danger: #dc3545;
+}
+
+body {
+    padding-top: 0; /* Account for fixed navbar */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+}
+
+.dashboard-container body {
+    padding-top: 0;
+}
+
+.footer {
+    margin-top: auto;
+}
+
+a {
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    opacity: 0.85;
+}
+.rtl{
+    direction: rtl;
+}
+.rtlUl{
+    padding: 0 !important;
+}
+.rtlUl li a i{
+    margin-left: 0.5rem !important;
+}
+
+.btn {
+    border-radius: 4px;
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+/*--------------------------------------------------------------
+# Typography
+--------------------------------------------------------------*/
+.section-title {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    position: relative;
+    padding-bottom: 1rem;
+}
+
+.section-title::after {
+    content: "";
+    position: absolute;
+    width: 50px;
+    height: 3px;
+    background-color: var(--bs-primary);
+    bottom: 0;
+    right: 50%;
+    transform: translateX(50%);
+}
+
+/*--------------------------------------------------------------
+# Header & Navigation
+--------------------------------------------------------------*/
+.navbar-brand svg {
+    transition: transform 0.3s ease;
+}
+
+.navbar-brand:hover svg {
+    transform: rotate(-15deg);
+}
+
+.social-icons a {
+    color: var(--bs-secondary);
+    margin-left: 10px;
+    transition: all 0.3s ease;
+}
+
+.social-icons a:hover {
+    color: var(--bs-primary);
+}
+
+/*--------------------------------------------------------------
+# Page Header
+--------------------------------------------------------------*/
+.page-header {
+    padding: 6rem 0 3rem;
+    background-color: rgba(var(--bs-primary-rgb), 0.05);
+    margin-bottom: 2rem;
+}
+
+/*--------------------------------------------------------------
+# Hero Section
+--------------------------------------------------------------*/
+.hero-section {
+    min-height: calc(100vh - 76px);
+    display: flex;
+    align-items: center;
+    background-color: rgba(var(--bs-primary-rgb), 0.03);
+}
+
+/*--------------------------------------------------------------
+# Cards
+--------------------------------------------------------------*/
+.card {
+    border: none;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    border-bottom: none;
+    font-weight: 600;
+}
+
+.feature-icon, .benefit-icon, .contact-icon, .class-icon, .trainer-icon {
+    margin-bottom: 1.5rem;
+    color: var(--bs-primary);
+}
+
+.membership-card {
+    border-radius: 10px;
+}
+
+.membership-card.popular {
+    transform: scale(1.03);
+    z-index: 1;
+}
+
+.trainer-card .trainer-avatar {
+    transition: all 0.3s ease;
+}
+
+.trainer-card:hover .trainer-avatar {
+    transform: scale(1.05);
+}
+
+/*--------------------------------------------------------------
+# Tables
+--------------------------------------------------------------*/
+.table th {
+    font-weight: 600;
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+/*--------------------------------------------------------------
+# Dashboard Styles
+--------------------------------------------------------------*/
+.dashboard-container {
+    display: flex;
+    min-height: 100vh;
+    padding-top: 0;
+}
+
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    right: 0;
+    top: 0;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    z-index: 1040;
+    direction: rtl;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+}
+
+.sidebar-divider {
+    margin: 0.5rem 0;
+    opacity: 0.1;
+}
+
+.sidebar .nav-link {
+    border-radius: 5px;
+    margin-bottom: 5px;
+    transition: all 0.2s ease;
+    color: rgba(65, 61, 61, 0.75);
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(23, 174, 212, 0.1);
+    color: #1f1d1d;
+}
+
+.sidebar .nav-link.active {
+    background-color: var(--bs-primary);
+    color: #fff;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+/* Dark mode styles for sidebar links */
+html[data-bs-theme="dark"] .sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+html[data-bs-theme="dark"] .sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+html[data-bs-theme="dark"] .sidebar .nav-link.active {
+    background-color: var(--bs-primary);
+    color: #fff;
+}
+
+.main-content {
+    flex: 1;
+    margin-right: 250px;
+    transition: all 0.3s ease;
+}
+
+.top-navbar {
+    padding: 0.5rem 1rem;
+}
+
+.stats-icon {
+    opacity: 0.7;
+}
+
+.circular-progress {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    margin: 0 auto;
+}
+
+.progress-value {
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    transform: translate(50%, -50%);
+    text-align: center;
+}
+
+/* Dashboard Mobile View */
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(100%);
+        position: fixed;
+        z-index: 1050;
+        background-color: var(--bs-body-bg); /* استخدام خلفية ديناميكية حسب الثيم */
+        color: var(--bs-body-color); /* لون النص أيضًا حسب الثيم */
+    }
+
+    .sidebar.show {
+        transform: translateX(0);
+    }
+
+    .main-content {
+        margin-right: 0;
+        width: 100%;
+    }
+
+    .sidebar-toggle-btn {
+        display: inline-block;
+    }
+}
+
+/*--------------------------------------------------------------
+# Dark Mode Styles
+--------------------------------------------------------------*/
+[data-bs-theme="light"] {
+    --bs-body-bg: #f8f9fa;
+    --bs-body-color: #212529;
+}
+
+[data-bs-theme="dark"] {
+    --bs-body-bg: #212529;
+    --bs-body-color: #f8f9fa;
+}
+
+/* Dark mode toggle animation */
+.form-switch .form-check-input:checked ~ .form-check-label .fa-moon {
+    color: var(--bs-warning);
+}
+
+.form-switch .form-check-input:not(:checked) ~ .form-check-label .fa-moon {
+    color: var(--bs-secondary);
+}
+
+/*--------------------------------------------------------------
+# Responsive Styles
+--------------------------------------------------------------*/
+@media (max-width: 767.98px) {
+    .page-header {
+        padding: 5rem 0 2rem;
+    }
+
+    .hero-section {
+        padding: 3rem 0;
+    }
+
+    .membership-card.popular {
+        transform: scale(1);
+        margin-top: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-lg {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .card {
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-section {
+        flex-direction: column;
+        padding: 2rem 1rem;
+    }
+
+    .footer {
+        text-align: center;
+    }
+}
+
+/* Animation for form success message */
+.alert {
+    transition: all 0.5s ease;
+}
+
+.alert.d-none {
+    display: none !important;
+}
