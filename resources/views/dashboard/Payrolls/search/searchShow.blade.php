@@ -29,9 +29,9 @@
               <button type="submit" class="btn btn-primary">
               <i class="fa-solid fa-magnifying-glass"></i> Search
               </button>
-              <button type="reset" class="btn btn-secondary" onclick="SearchForm.reset();">
+              <a href="{{ URL::current() }}" class="btn btn-secondary">
               <i class="fa-solid fa-rotate"></i> Reset
-              </button>
+              </a>
             </div>
           </div>
         </form>

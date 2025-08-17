@@ -13,14 +13,14 @@
     </div>
     <!-- table -->
     @include('dashboard.Payrolls.table.tableShow')
-    
+
   </div>
 </div>
 
 @include('dashboard.Payrolls._model.payrollPay')
 
 @section('scripts')
-<script src="{{ asset('js/model/payroll.js') }}"></script>
-<script src="{{ asset('js/General_Search/searchPayrollShow.js') }}"></script>
+<script src="{{ asset('js/payroll/model/payrollShow.js') }}"></script>
+<script src="{{ asset('js/payroll/search/searchPayrollShow.js') }}"></script>
 @endsection
 @endsection
