@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="{{ config('app.locale') }}" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8">
@@ -24,6 +24,7 @@
         <link rel="stylesheet" href="{{ asset('css/styles.css') }}">
     @endif
     @yield('styles')
+    
 </head>
 
 <body>
@@ -273,14 +274,16 @@
         </div>
     </div>
 
-    <!-- JQ -->
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <!-- JQ CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
     <!-- Bootstrap Bundle with Popper -->
     <script src="{{ asset('lib/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <!-- Custom Scripts -->
     <script src="{{ asset('js/darkmode.js') }}"></script>
     <script src="{{ asset('js/responsive-tables.js') }}"></script>
     <script src="{{ asset('js/translate.js') }}"></script>
+
     @yield('scripts')
 </body>
 

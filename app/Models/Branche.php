@@ -13,8 +13,8 @@ class Branche extends Model
 
     protected $fillable = [
         'name',
-        'user_id',
-
+        'address',
+        'phone',
     ];
 
     public function user()

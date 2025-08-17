@@ -2,11 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Employee;
-use App\Models\Payroll;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class UpdatePaidSalary extends Command
 {
@@ -31,55 +28,37 @@ class UpdatePaidSalary extends Command
     {
         try {
             DB::statement("
-            INSERT INTO payrolls (employee_date, employee_id, amount_due, paid_salary, date)
-            SELECT 
-                CONCAT(e.id, '_', CURRENT_DATE()),
-                e.id,
-                e.amount_due,
-                CASE 
-                    WHEN NOT EXISTS (
+                INSERT INTO payrolls (employee_date,employee_id, amount_due, paid_salary,date)
+                SELECT 
+                    CONCAT(e.id,'_', CURRENT_DATE()),
+                    e.id,
+                    e.amount_due,
+                    0,
+                    CURRENT_DATE()
+                FROM 
+                    employees e
+                WHERE (
+                    (
+                        e.type_salary = 'daily' AND CURRENT_DATE() >= e.created_at
+                    )
+                    OR (
+                        e.type_salary = 'weekly' AND 
+                        DAYOFWEEK(e.created_at) = DAYOFWEEK(CURRENT_DATE())  AND
+                        CURRENT_DATE() >= e.created_at
+                    )
+                    OR (
+                        e.type_salary = 'monthly' AND 
+                        DAY(e.created_at) = DAY(CURRENT_DATE()) AND
+                        CURRENT_DATE() >= e.created_at
+                ))
+                AND NOT EXISTS (
                         SELECT 1 FROM payrolls p 
-                        WHERE p.employee_id = e.id
-                    ) THEN 0
-                    ELSE e.amount_due
-                END AS paid_salary,
-                CURRENT_DATE()
-            FROM 
-                employees e
-            WHERE (
-                NOT EXISTS (
-                    SELECT 1 FROM payrolls p 
-                    WHERE p.employee_id = e.id
-                )
-                OR
-                (
-                    (e.type_salary = 'daily' AND EXISTS (
-                        SELECT 1 FROM payrolls p
-                        WHERE p.employee_id = e.id AND p.date = CURRENT_DATE() - INTERVAL 1 DAY
-                    ))
-                    OR
-                    (e.type_salary = 'weekly' AND EXISTS (
-                        SELECT 1 FROM payrolls p
-                        WHERE p.employee_id = e.id AND p.date = CURRENT_DATE() - INTERVAL 1 WEEK
-                    ))
-                    OR
-                    (e.type_salary = 'monthly' AND EXISTS (
-                        SELECT 1 FROM payrolls p
-                        WHERE p.employee_id = e.id AND p.date = CURRENT_DATE() - INTERVAL 1 MONTH
-                    ))
-                )
-            )
-            AND NOT EXISTS (
-                SELECT 1 FROM payrolls p 
-                WHERE p.employee_id = e.id AND p.date = CURRENT_DATE()
-            );
-        ");
+                    WHERE p.employee_id = e.id AND p.date = CURRENT_DATE()
+                );
+            ");
 
             $this->info('Paid salaries updated successfully.');
 
-
-            // $employees = Employee::with('payrolls')->get();
-            // foreach ($employees as $employee) {
             //     $this->info('Enter loop employee Name :' . $employee->name);
             //     $CheckData = !$employee->payrolls->isEmpty();
             //     if ($CheckData) {
