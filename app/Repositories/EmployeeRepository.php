@@ -1,4 +1,5 @@
-<?php 
+<?php
+
 namespace App\Repositories;
 
 use App\Models\Employee;
@@ -17,8 +18,8 @@ class EmployeeRepository
         $this->employee = $employee;
     }
     /**
-    * @return \Illuminate\Database\Eloquent\Collection
-    */
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
     public function getAll()
     {
         return $this->employee->all();
@@ -35,37 +36,45 @@ class EmployeeRepository
     }
 
     /**
-     * Summary of create
+     * Summary of store
      * @param mixed $data
-     * @return Employee
+     * @param mixed $image
+     * @return void
      */
-    public function create($data,$image = null)
+    public function store($data, $image = null): void
     {
         $data['password'] = Hash::make($data['password']);
-        if($image) {
+        if ($image) {
             $data['image'] = $image;
         }
-        return $this->employee->create($data);
+        $this->employee->create($data);
     }
 
     /**
      * Summary of update
      * @param mixed $id
      * @param mixed $data
-     * @return bool
+     * @return void
      */
-    public function update($id, $data ,$image = null)
+    public function update($id, $data, $image = null): void
     {
         $employee = $this->employee->findOrFail($id);
-        if($image) {
-            if($employee->image){
+        if ($image) {
+            if ($employee->image) {
                 unlink(public_path($employee->image));
             }
             $data['image'] = $image;
-        }else{
+        } else {
             $data['image'] = $employee->image;
         }
-        return $employee->update($data);
+
+        /**
+         * update data if change only
+         */
+        $employee->fill($data);
+        if ($employee->isDirty()) {
+            $employee->save();
+        }
     }
 
     /**
@@ -75,6 +84,10 @@ class EmployeeRepository
      */
     public function delete($id)
     {
-        $this->employee->destroy($id);
+        $employee = $this->employee->findOrFail($id);
+        if ($employee->image) {
+            unlink(public_path($employee->image));
+        }
+        $employee->delete();
     }
 }

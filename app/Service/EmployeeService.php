@@ -3,7 +3,6 @@
 namespace App\Service;
 
 use App\Repositories\EmployeeRepository;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use App\Actions\File\Fileload;
 
@@ -62,7 +61,7 @@ class EmployeeService
             ]);
         }
 
-        $this->employeeRepository->create($request->all(), $imageStore);
+        $this->employeeRepository->store($request->all(), $imageStore);
 
         return response()->json([
             'status' => 201,
@@ -112,9 +111,6 @@ class EmployeeService
      */
     public function delete($employee)
     {
-        if ($employee->image) {
-            unlink(public_path($employee->image));
-        }
         $this->employeeRepository->delete($employee->id);
         return response()->json([
             'status' => 202,
