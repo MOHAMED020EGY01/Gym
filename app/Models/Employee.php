@@ -18,10 +18,11 @@ class Employee extends Authenticatable
      * @var array<int, string>
      */
     const TYPE_SALRY = [
-        'daily',
-        'weekly',
-        'monthly',
+        'daily' => 'daily',
+        'weekly' => 'weekly',
+        'monthly' => 'monthly',
     ];
+
     protected $fillable = [
         'name',
         'phone',
@@ -41,7 +42,30 @@ class Employee extends Authenticatable
         'remember_token',
     ];
 
+    /**
+     ** Local Scope Filter
+     * Summary of scopeFilter
+     * @param mixed $query
+     * @param array $filters
+     * @return void
+     */
+    public function scopeFilter($query, array $filters)
+    {
+        $query->when($filters['SearchByName'] ?? false, fn($q, $name) =>
+            $q->where('name', 'like', "%{$name}%")
+        );
 
+        $query->when($filters['SearchByPhone'] ?? false, fn($q, $phone) =>
+            $q->where('phone', 'like', "%{$phone}%")
+        );
+
+        $query->when($filters['SearchByBranch'] ?? false, fn($q, $branche) =>
+            $q->where('branche_id', $branche)
+        );
+    }
+
+
+    //********** Relation **********//
     public function branche()
     {
         return $this->belongsTo(Branche::class)->withDefault();
@@ -52,12 +76,13 @@ class Employee extends Authenticatable
         return $this->hasMany(Payroll::class,'employee_id','id');
     }
 
-    //default_image
+    
+    //********** Attribute **********//
     public function getDefaultImageAttribute()
     {
         if($this->image){
             return asset($this->image);
         }
-        return asset('images/emplyee-icon.svg');
+        return asset('imagesDefault/employee/emplyee-icon.svg');
     }
 }

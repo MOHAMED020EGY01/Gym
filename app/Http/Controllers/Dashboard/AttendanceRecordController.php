@@ -24,7 +24,7 @@ class AttendanceRecordController extends Controller
         $recordsAll = $recordsQuery->count();
         $branches = Branche::select('id', 'name')->get();
         $records = $recordsQuery->with(['subscriber', 'branche'])->paginate(10);
-        //dd($records);
+
         return view('dashboard.attendanceRecord.index', compact('records', 'branches', 'recordsAll'));
     }
     public function recordSearch(Request $request)

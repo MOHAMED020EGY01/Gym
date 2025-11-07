@@ -22,7 +22,7 @@
 
         @if($branches->count() > 0 )
         @foreach ($branches as $branche)
-        <div style="flex: 1 1 220px; max-width: 280px;">
+        <div style="flex: 1 1 220px; max-width: 240px;">
             <div class="card h-100 shadow-sm">
                 <a href="{{ route('subscriber', $branche->id) }}" style="text-decoration: none;"> <!-- أضف رابط هنا -->
                     <div class="card-body d-flex flex-column justify-content-between p-4">
@@ -31,7 +31,7 @@
                                 {{ $branche->name }}
                             </span>
                         </h5>
-                        <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div class="d-flex justify-content-between align-items-center mt-3 gap-4">
                             <span class="card-subtitle">{{ __('branhes/branhes.BRANCH_NUMBER_SUBSCRIBERS') }}</span>
                             <span class="badge bg-primary">{{ $branche->SubNumber }}</span>
                         </div>

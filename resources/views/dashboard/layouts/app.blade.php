@@ -25,6 +25,10 @@
     @endif
     @yield('styles')
     
+
+    <!-- JQ CDN -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
 </head>
 
 <body>
@@ -262,10 +266,10 @@
             </nav>
 
             <!-- Main Content Page-->
-             <div class="container rtl">
+             <div class="container-fluid mt-2 rtl">
                  <div class="row mb-4">
                      <div class="col-12">
-                         <h1 class="h3 mb-0">@yield('title','Laravel')</h1>
+                         <h1 class="h3 mb-1">@yield('title','Laravel')</h1>
                          <p class="text-muted">@yield('description','Laravel description')</p>
                      </div>
                  </div>
@@ -274,8 +278,6 @@
         </div>
     </div>
 
-    <!-- JQ CDN -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <!-- Bootstrap Bundle with Popper -->
     <script src="{{ asset('lib/bootstrap/bootstrap.bundle.min.js') }}"></script>

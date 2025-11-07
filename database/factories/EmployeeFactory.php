@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Branche;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,14 +18,15 @@ class EmployeeFactory extends Factory
      */
     public function definition(): array
     {
+        $branches = Branche::pluck('id')->toArray();
         return [
             'name'        => $this->faker->name(),
             'phone'       => $this->faker->unique()->numerify('010########'),
-            'password'    => Hash::make('12345678'), // ممكن تخليها random كمان لو عايز
-            'branche_id'  => $this->faker->numberBetween(1, 5), // بافتراض عندك فروع 5 مثلاً
+            'password'    => Hash::make('12345678'),
+            'branche_id'  => $this->faker->randomElement($branches),
             'type_salary' => $this->faker->randomElement(['daily', 'weekly', 'monthly']),
             'amount_due'  => $this->faker->numberBetween(200, 10000),
-            'image'       => null, // زي ما طلبت نسيبها
+            'image'       => null, 
     
             // created_at و updated_at تواريخ عشوائية من 2024 لحد النهارده
             'created_at'  => $this->faker->dateTimeBetween('2024-01-01', 'now'),

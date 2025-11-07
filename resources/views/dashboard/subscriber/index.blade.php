@@ -12,9 +12,27 @@
 <div class="container p-4">
     <div class="row">
         <div class="col-12">
-            <x-search-tool :subscribersAll="$subscribersAll" :subscribersInPage="$subscribersInPage" />
 
-
+                        {{------------ Toolbar ---------------}}
+            <x-searchTool.toolbar
+            filter="true"
+            print="true" 
+            add="true"
+            />
+            {{------------ Search Tool ---------------}}
+            <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET" class="row gy-3">
+                <div class="card shadow-sm p-4 rounded-3">
+                    <x-searchTool.search-tool
+                        SearchByName="true"
+                        SearchByPhone="true"
+                        SearchByGender="true"
+                        SearchByCode="true"
+                        :gender="$gender"
+                        widthName="col-lg-6 col-md-6 col-12"
+                        widthPhone="col-lg-6 col-md-6 col-12" />
+                </div>
+            </form>
+        
             <!-- ============ END Search Tool =============== -->
             <div class="card-body px-0 pt-0 pb-2 rtl">
                 <table id="tablePrint" class="d-none d-md-table table align-items-center mb-0">

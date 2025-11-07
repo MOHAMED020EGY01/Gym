@@ -1,19 +1,44 @@
 @extends('dashboard.layouts.app')
 @section('content')
 @section('title', __('title/title.EMPLOYEE'))
+
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
 <link rel="stylesheet" href="{{ asset('css/SearchTool/Search.css') }}">
-
 @endsection
 <div class="container p-4">
-    <div class="row">
+    <div class="row" style="justify-content: space-between;">
         <div class="col-12">
-            <x-search-tool :employees="$employees" />
-            <div class="card-body px-0 pt-0 pb-2">
+            {{------------ Toolbar ---------------}}
+            <x-searchTool.toolbar
+                Total="{{ $TotalEmployee }}"
+                TotalPage="{{$employees->count()}}"
+                filter="true"
+                print="true"
+                add="true"
+                id="btnAddEmployee" />
+            {{------------ Search Tool ---------------}}
+            <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET" class="row gy-3">
+                <div class="card shadow-sm p-4 rounded-3">
+                    <x-searchTool.search-tool
+                        SearchByBranch="true"
+                        SearchByName="true"
+                        SearchByPhone="true"
+                        :branches="$branches"
+                        widthBranch="col-lg-6 col-md-6 col-12"
+                        widthName="col-lg-6 col-md-6 col-12"
+                        widthPhone="col-lg-6 col-md-6 col-12" />
+                </div>
+            </form>
+            {{------------ Body Data View Desktop & Mobile ---------------}}
+            <div class="card card-body px-0 pt-0 pb-2 shadow-sm rounded-3 p-2">
+                {{-- Pagination Mobile View --}}
+                <div class="mt-3 d-block d-lg-none">
+                    {{ $employees->withQueryString()->links('pagination::bootstrap-5') }}
+                </div>
                 {{-- Desktop View --}}
-                <div class="table-responsive p-2 d-none d-md-block rtl">
-                    <table id="tablePrint" class="table align-items-center mb-0">
+                <div class="table-responsive p-2 d-none d-lg-block rtl">
+                    <table id="tablePrint" class="table align-middle mb-0">
                         <thead>
                             <tr>
                                 <th>{{ __('tableEmployee/employee.IMAGE') }}</th>
@@ -30,7 +55,7 @@
                             @forelse ($employees as $employee)
                             <tr>
                                 <td>
-                                    <img src="{{ $employee->default_image }}" alt="Employee Image" width="50" height="30" class="rounded-circle">
+                                    <img src="{{ $employee->default_image }}" alt="Employee Image" width="50" height="50" class="rounded-circle object-fit-cover">
                                 </td>
                                 <td>{{ $employee->name }}</td>
                                 <td>{{ $employee->phone }}</td>
@@ -51,16 +76,16 @@
                                     {{ $employee->amount_due }}
                                 </td>
                                 <td>
-                                    <a href="{{ route('employee.edit', $employee->id) }}">
+                                    <button class="edit-form-Employee" type="button" modal="true"
+                                        data-id="{{ $employee->id }}"
+                                        style="outline: none; background: transparent; border: none;">
                                         <i class="fas fa-edit text-primary"></i>
-                                    </a>
-                                    <form action="{{ route('employee.delete', $employee->id) }}" method="POST" style="display:inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" style="background: none ; border: none;">
-                                            <i class="fas fa-trash-alt text-danger"></i>
-                                        </button>
-                                    </form>
+                                    </button>
+
+                                    <button class="delete-form-Employee" type="button" modal="true"
+                                        data-id="{{ $employee->id }}" style="outline: none; background: transparent; border: none;">
+                                        <i class="fas fa-trash-alt text-danger"></i>
+                                    </button>
                                 </td>
                             </tr>
                             @empty
@@ -71,16 +96,14 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="d-md-none p-2 rtl">
+                {{------------ Card View ---------------}}
+                {{-- Mobile View --}}
+                <div class="d-lg-none p-2 rtl">
                     @forelse ($employees as $employee)
                     <div class="card mb-3 shadow-sm rounded-3">
                         <div class="card-body">
                             <div>
-                                @if($employee->image)
-                                <img src="{{ asset($employee->image) }}" alt="Employee Image" width="50" height="30" class="rounded-circle me-3">
-                                @else
-                                <img src="{{ asset('images/emplyee-icon.svg') }}" alt="Employee Image" width="50" height="30" class="rounded-circle me-3">
-                                @endif
+                                <img src="{{ $employee->default_image }}" alt="Employee Image" width="50" height="50" class="rounded-circle object-fit-cover">
                             </div>
                             <div class="d-flex align-items-center mb-3">
                                 <div>
@@ -99,16 +122,16 @@
                             <p><strong>{{ __('tableEmployee/employee.BRANCHES') }}:</strong> {{ $employee->branche->name }}</p>
                             <p><strong>{{ __('tableEmployee/employee.Amount_due') }}:</strong> {{ $employee->amount_due }}</p>
                             <div class="d-flex justify-content-end">
-                                <a href="{{ route('employee.edit', $employee->id) }}" class="btn btn-sm btn-outline-primary m-2">
+                                <button class="edit-form-Employee" type="button" modal="true"
+                                    data-id="{{ $employee->id }}"
+                                    style="outline: none; background: transparent; border: none;">
                                     <i class="fas fa-edit text-primary"></i>
-                                </a>
-                                <form action="{{ route('employee.delete', $employee->id) }}" method="POST">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger m-2">
-                                        <i class="fas fa-trash-alt text-danger"></i>
-                                    </button>
-                                </form>
+                                </button>
+
+                                <button class="delete-form-Employee" type="button" modal="true"
+                                    data-id="{{ $employee->id }}" style="outline: none; background: transparent; border: none;">
+                                    <i class="fas fa-trash-alt text-danger"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -119,14 +142,31 @@
             </div>
         </div>
     </div>
+    {{-- Pagination Desktop View & Mobile View --}}
+    <div class="mt-3">
+        {{ $employees->withQueryString()->links('pagination::bootstrap-5') }}
+    </div>
 </div>
 
 
+<!-- Full Page Spinner Overlay -->
+ <x-spinner/>
+
+
+<div id="modal-container"></div>
 
 
 @section('scripts')
 <script src="{{ asset(path: 'js/subscribe/print.js') }}"></script>
 <script src="{{ asset(path: 'js/General_Search/serah.js') }}"></script>
-
+<script src="{{ asset(path: 'js/Employee/loadModel.js') }}"></script>
+<script>
+    const spliceTd = document.querySelectorAll('td');
+    spliceTd.forEach(td => {
+        if (td.textContent.trim().length > 12) {
+            td.textContent = td.textContent.trim().substring(0, 12) + '...';
+        }
+    });
+</script>
 @endsection
 @endsection
