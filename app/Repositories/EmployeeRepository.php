@@ -32,7 +32,7 @@ class EmployeeRepository
      */
     public function getOne($id)
     {
-        return $this->employee->find($id);
+        return $this->employee->findOrFail($id);
     }
 
     /**
@@ -58,7 +58,7 @@ class EmployeeRepository
      */
     public function update($id, $data, $image = null): void
     {
-        $employee = $this->employee->findOrFail($id);
+        $employee = $this->getOne($id);
         if ($image) {
             if ($employee->image) {
                 unlink(public_path($employee->image));
@@ -84,7 +84,7 @@ class EmployeeRepository
      */
     public function delete($id)
     {
-        $employee = $this->employee->findOrFail($id);
+        $employee = $this->getOne($id);
         if ($employee->image) {
             unlink(public_path($employee->image));
         }

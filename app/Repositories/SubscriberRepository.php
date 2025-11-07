@@ -5,22 +5,57 @@ use App\Models\Subscriber;
 
 class SubscriberRepository {
 
-    public $subscriberModel;
+    public $subscriber;
     public function __construct(Subscriber $subscriber){
-        $this->subscriberModel = $subscriber;
+        $this->subscriber = $subscriber;
     }
-    public function getAll(){}
-
-    public function getOne (){
-
-    }
-
-    public function store (){}
-    public function update ($request){
-        $this->subscriberModel->update($request->all());
+    /**
+     * Summary of getAll
+     * @return \Illuminate\Database\Eloquent\Collection<int, Subscriber>
+     */
+    public function getAll(){
+        return $this->subscriber->all();
     }
 
-    public function delete (){}
+    /**
+     * Summary of getOne
+     * @param mixed $id
+     * @return Subscriber|Subscriber[]|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Model
+     */
+    public function getOne ($id){
+        return $this->subscriber->findOrFail($id);
+    }
+
+    /**
+     * Summary of store
+     * @param mixed $data
+     * @return void
+     */
+    public function store($data): void
+    {
+        $this->subscriber->create($data);
+    }
+    /**
+     * Summary of update
+     * @param mixed $id
+     * @param mixed $data
+     * @return void
+     */
+    public function update($id, $data): void
+    {
+        $subscriber = $this->subscriber->findOrFail($id);
+        $subscriber->fill($data);
+        $subscriber->save();
+    }
+
+    /**
+     * Summary of delete
+     * @param mixed $id
+     * @return void
+     */
+    public function delete ($id){
+        $this->getOne($id)->delete();
+    }
 
     
 }
