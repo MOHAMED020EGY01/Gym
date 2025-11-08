@@ -33,4 +33,5 @@ return [
     'EDIT_EMPLOYEE_CONFIRM' => "Are you sure you want to edit this employee?",
     'SAVE' => "Save",
     'CLOSE' => "Close",
+    'ADD_EMPLOYEE' => "Add Employee",
 ];

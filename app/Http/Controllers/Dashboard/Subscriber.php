@@ -5,26 +5,33 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Branche;
 use App\Models\Subscriber as ModelsSubscriber;
+use App\Service\SubscriberService;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Log;
 
 class Subscriber extends Controller
 {
+    private $subscriber;
+    public function __construct(SubscriberService $subscriberService)
+    {
+        $this->subscriber = $subscriberService;
+
+    }
     /**
      * Display a listing of the resource.
      */
     public function index($id)
     {
-        $branche  = Branche::with(['Subscribers'])->findOrFail($id);
+        $branche = Branche::with(['Subscribers'])->findOrFail($id);
         $gender = ModelsSubscriber::GENDER;
 
         $subscribersQuery = ModelsSubscriber::where('branche_id', $id);
         $subscribersAll = $subscribersQuery->count();
 
         $subscribersQuery->filter(request()->only(['SearchByName', 'SearchByPhone', 'SearchByGender', 'SearchByCode']));
-        $subscribers = $subscribersQuery->paginate(10);
+        $subscribers = $subscribersQuery->orderBy('created_at', 'desc')->paginate(10);
         $subscribersInPage = $subscribers->count();
-        return view('dashboard.subscriber.index', compact('branche',  'subscribers', 'subscribersInPage', 'subscribersAll', 'gender'));
+        return view('dashboard.subscriber.index', compact('branche', 'subscribers', 'subscribersInPage', 'subscribersAll', 'gender'));
     }
 
 
@@ -43,66 +50,61 @@ class Subscriber extends Controller
         return view('dashboard.subscriber.allSubscriber', compact('subscribers', 'subscribersAll', 'branches', "gender"));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
+
     public function store(Request $request, Branche $branche)
     {
-        $request->validate([
-            'name' => 'required',
-            'phone' => 'required|unique:subscribers,phone',
-            'Gender' => 'required|in:male,female',
-        ]);
-        do {
-            $code = random_int(1000, 9999);
-        } while (ModelsSubscriber::where('code', $code)->exists());
+        if ($request->ajax()) {
+            return $this->subscriber->store(request()->only(['name', 'phone', 'Gender']), $branche->id);
+        }
+        return redirect()->route('subscriber.index', $branche->id);
 
-        ModelsSubscriber::create([
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'Gender' => $request->Gender,
-            'code' =>  $code,
-            'branche_id' => $branche->id,
-        ]);
+    }
+
+    /**
+     * Summary of update
+     * @param \Illuminate\Http\Request $request
+     * @param \App\Models\Subscriber $subsciber
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function update(Request $request, $id)
+    {
+        Log::info("ID: " . $id);
+        if ($request->ajax()) {
+            return $this->subscriber->update($request->only(['name', 'phone', 'Gender']), $id);
+        }
         return redirect()->back();
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id, string $branche)
-    {
-        $subsciber = ModelsSubscriber::with(['branche', 'AttendanceRecords'])->findOrFail($id);
-        $attendanceRecord = $subsciber->attendanceRecords;
-        return view('dashboard.subscriber.show', compact('subsciber', 'attendanceRecord', 'branche'));
-    }
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $subsciber = ModelsSubscriber::findOrFail($id);
-        //dd(Rule::unique('subscribers')->ignore($id, 'id')->where(fn ($query) => $query->whereNotNull('phone')),$id,$subsciber->id,$subsciber->name,$subsciber->phone,$subsciber->branche_id);
-        $request->validate([
-            'name' => 'required|string',
-            'phone' => 'required|unique:subscribers,phone,' . $id . ',id',
-            'Gender' => 'required|in:male,female',
-        ]);
-        $subsciber->update([
-            'name' => $request->name,
-            'phone' => $request->phone,
-            'Gender' => $request->Gender,
-        ]);
-        return redirect()->route('subscriber', [$subsciber->branche_id])->with('success', 'Updated Successfully');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function delete(string $id)
+    public function delete(Request $request, $id)
     {
-        $subsciber = ModelsSubscriber::findOrFail($id);
-        $subsciber->delete();
+        if ($request->ajax()) {
+            return $this->subscriber->delete($id);
+        }
         return redirect()->back();
+    }
+
+
+    public function loadModelCreate($branche)
+    {
+
+        return view('dashboard.subscriber.model_index.ModelCreateSubscriber', [
+            'branche' => $branche,
+            'gender' => ModelsSubscriber::GENDER,
+        ]);
+    }
+    public function loadModelEdit(ModelsSubscriber $subscriber)
+    {
+        return view('dashboard.subscriber.model_index.ModelEditSubscriber', [
+            'gender' => ModelsSubscriber::GENDER,
+            'subscriber' => $subscriber
+        ]);
+    }
+    public function loadModelDelete(ModelsSubscriber $subscriber)
+    {
+        return view('dashboard.subscriber.model_index.ModelDeleteSubscriber', compact('subscriber'));
     }
 }

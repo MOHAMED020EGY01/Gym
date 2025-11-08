@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Subscriber;
+use App\Observers\SubscriberObserver;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Paginator::useBootstrap(); 
+        Paginator::useBootstrap();
+        Subscriber::observe(SubscriberObserver::class);
     }
 }

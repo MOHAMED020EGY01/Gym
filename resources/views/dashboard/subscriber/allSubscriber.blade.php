@@ -16,7 +16,7 @@
             <x-searchTool.toolbar
             filter="true"
             print="true" 
-            add="true"
+            Total="{{ $subscribersAll }}"
             />
             {{------------ Search Tool ---------------}}
             <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET" class="row gy-3">
@@ -104,6 +104,5 @@
 <!-- Search Tool -->
 @section('scripts')
 <script src="{{ asset(path: 'js/General_Search/serah.js') }}"></script>
-<script src="{{ asset(path: 'js/subscribe/print.js') }}"></script>
 @endsection
 @endsection

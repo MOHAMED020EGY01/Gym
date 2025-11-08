@@ -16,7 +16,8 @@
                 filter="true"
                 print="true"
                 add="true"
-                id="btnAddEmployee" />
+                id="btnAddEmployee" 
+                title="{{ __('tableEmployee/employee.ADD_EMPLOYEE') }}"/>
             {{------------ Search Tool ---------------}}
             <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET" class="row gy-3">
                 <div class="card shadow-sm p-4 rounded-3">
@@ -157,7 +158,6 @@
 
 
 @section('scripts')
-<script src="{{ asset(path: 'js/subscribe/print.js') }}"></script>
 <script src="{{ asset(path: 'js/General_Search/serah.js') }}"></script>
 <script src="{{ asset(path: 'js/Employee/loadModel.js') }}"></script>
 <script>

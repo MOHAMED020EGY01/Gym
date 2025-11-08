@@ -6,14 +6,15 @@
     'add'=>false,
     'Modal_id'=>"",
     'id'=>"",
+    'title'=>"",
 ])
 
 <div class="mb-4 shadow-sm rounded-3 px-4 py-2 d-flex justify-content-between flex-wrap gap-2 align-items-center w-100">
     {{-- left   Add & Print --}}
     <div class="d-flex gap-2 flex-wrap">
         @if($add == true)
-        <button id="{{ $id }}" type="button" modal="true"  class="btn btn-primary d-flex align-items-center">
-            <i class="fas fa-user-plus me-2"></i> {{ __('serchTool/serchTool.ADD_EMPLOYEE') }}
+        <button id="{{ $id }}" type="button" modal="true" {{ $attributes }} class="btn btn-primary d-flex align-items-center">
+            <i class="fas fa-user-plus me-2"></i> {{ $title }}
         </button>
         @endif
 
