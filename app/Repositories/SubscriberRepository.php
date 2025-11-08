@@ -1,61 +1,74 @@
-<?php 
+<?php
 namespace App\Repositories;
 
 use App\Models\Subscriber;
 
-class SubscriberRepository {
+class SubscriberRepository
+{
 
     public $subscriber;
-    public function __construct(Subscriber $subscriber){
+    public function __construct(Subscriber $subscriber)
+    {
         $this->subscriber = $subscriber;
     }
     /**
-     * Summary of getAll
+     * Get all subscribers
      * @return \Illuminate\Database\Eloquent\Collection<int, Subscriber>
      */
-    public function getAll(){
+    public function getAll()
+    {
         return $this->subscriber->all();
     }
 
     /**
-     * Summary of getOne
+     * Check if the subscriber exists
      * @param mixed $id
-     * @return Subscriber|Subscriber[]|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Model
+     * @return object|Subscriber|\Illuminate\Database\Eloquent\Model|\Illuminate\Http\JsonResponse
      */
-    public function getOne ($id){
-        return $this->subscriber->findOrFail($id);
+    public function findOrMessage($id)
+    {
+        $subscriber = $this->subscriber->where("id", $id)->first();
+        if ($subscriber) {
+            return $subscriber;
+        }
+        return response()->json([
+            "status" => 404,
+            "message" => "Subscriber not found",
+        ]);
     }
 
     /**
-     * Summary of store
+     * Store the subscriber
      * @param mixed $data
+     * @param mixed $branche_id
      * @return void
      */
-    public function store($data): void
+    public function store($data, $branche_id): void
     {
+        $data['branche_id'] = $branche_id;
         $this->subscriber->create($data);
     }
     /**
-     * Summary of update
-     * @param mixed $id
+     * Update the subscriber
+     * @param Subscriber $subscriber
      * @param mixed $data
+     * @param mixed $branche_id
      * @return void
      */
-    public function update($id, $data): void
+    public function update($subscriber, $data, $branche_id): void
     {
-        $subscriber = $this->subscriber->findOrFail($id);
+        $data['branche_id'] = $branche_id;
         $subscriber->fill($data);
         $subscriber->save();
     }
 
     /**
-     * Summary of delete
-     * @param mixed $id
+     * Delete the subscriber
+     * @param Subscriber $subscriber
      * @return void
      */
-    public function delete ($id){
-        $this->getOne($id)->delete();
+    public function delete($subscriber)
+    {
+        $subscriber->delete();
     }
-
-    
 }

@@ -1,19 +1,5 @@
 $(document).ready(function () {
     const FormEmployeeModelEdit = $("#FormEmployeeModelEdit");
-    const buttonSubitModelFormEmployeeEdit = $(
-        "#buttonSubitModelFormEmployeeEdit"
-    );
-    const textbuttonSubitModelFormEmployeeEdit =
-        buttonSubitModelFormEmployeeEdit.text();
-
-    //* Get data from Form
-    const inputNameEmployee = $("#name");
-    const inputPhoneEmployee = $("#phone");
-    const inputBrancheIdEmployee = $("#branche_id");
-    const inputTypeSalaryEmployee = $("#type_salary");
-    const inputAmountDueEmployee = $("#amount_due");
-    const inputImageEmployee = $("#image");
-
     //* Get the action URL and CSRF token from the form attributes
     const baseUrl = FormEmployeeModelEdit.attr("action");
     const CsrfToken = FormEmployeeModelEdit.attr("data-csrf");

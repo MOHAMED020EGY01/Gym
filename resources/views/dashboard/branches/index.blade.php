@@ -24,7 +24,7 @@
         @foreach ($branches as $branche)
         <div style="flex: 1 1 220px; max-width: 240px;">
             <div class="card h-100 shadow-sm">
-                <a href="{{ route('subscriber', $branche->id) }}" style="text-decoration: none;"> <!-- أضف رابط هنا -->
+                <a href="{{ route('subscriber.index', $branche->id) }}" style="text-decoration: none;"> <!-- أضف رابط هنا -->
                     <div class="card-body d-flex flex-column justify-content-between p-4">
                         <h5 class="card-title mb-2">
                             <span class="text-dark">

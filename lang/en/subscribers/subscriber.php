@@ -22,6 +22,7 @@ return [
     'CREATE' => 'Create',
     'UPDATE' => 'Update',
     'CANCEL' => 'Cancel',
+    'DELETE_SUBSCRIBER_CONFIRM' => 'Are you sure you want to delete this subscriber?',
 
 ];
 
