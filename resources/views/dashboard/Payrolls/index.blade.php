@@ -2,7 +2,7 @@
 
 @section('title', __('title/title.PAY_ROLLS'))
 @section('content')
-<div class="container py-4">
+<div class="container-fluid">
   {{-- Search    --}}
   <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">

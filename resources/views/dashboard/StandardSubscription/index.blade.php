@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ asset('css/SearchTool/Search.css') }}">
 @endsection
 <x-alert />
-<div class="container p-4 ">
+<div class="container-fluid">
     <div class="row">
         <div class="col-12">
             <div class="card mb-4">

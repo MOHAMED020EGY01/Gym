@@ -1,5 +1,5 @@
 /**
- * PowerFit Gym - Admin Dashboard JavaScript  Chart
+ * PowerFit Gym - Admin Dashboard JavaScript Chart
  * This file contains functionality Chart
  */
 
@@ -7,7 +7,8 @@ document.addEventListener('DOMContentLoaded', function() {
     'use strict';
     // Initialize Charts
     function initAdminCharts() {
-        // Subscriber Growth Chart
+
+        // 📊 Subscriber Growth Chart → Bar Chart
         if (document.getElementById('subscriberGrowthChart')) {
             fetch('/api/chart/subscribers')
                 .then(response => response.json())
@@ -16,16 +17,15 @@ document.addEventListener('DOMContentLoaded', function() {
                     const values = data.map(item => item.total);
         
                     const growthChart = new Chart(document.getElementById('subscriberGrowthChart'), {
-                        type: 'line',
+                        type: 'bar', // 🔄 from 'line' → 'bar'
                         data: {
                             labels: labels,
                             datasets: [{
                                 label: 'New Subscribers',
                                 data: values,
+                                backgroundColor: 'rgba(13, 110, 253, 0.7)',
                                 borderColor: 'rgba(13, 110, 253, 1)',
-                                backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                                tension: 0.3,
-                                fill: true
+                                borderWidth: 1
                             }]
                         },
                         options: {
@@ -65,13 +65,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
         }
         
-        // Standard subscriber Type Chart
+        // 🍩 Membership Type Chart → Pie Chart (Circle)
         if (document.getElementById('membershipTypeChart')) {
             fetch('/api/chart/subscription-usage')
                 .then(res => res.json())
                 .then(result => {
                     const typeChart = new Chart(document.getElementById('membershipTypeChart'), {
-                        type: 'doughnut',
+                        type: 'pie', // 🔄 from 'doughnut' → 'pie'
                         data: {
                             labels: result.labels,
                             datasets: [{
@@ -110,7 +110,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     });
                 });
         }
-        
     }
 
     // Initialize admin dashboard functionality

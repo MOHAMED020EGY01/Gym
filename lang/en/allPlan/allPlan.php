@@ -4,9 +4,9 @@ return [
     //TABLE HEADERS
     'NAME' => 'All Plan',
     'LESSONS' => 'Plan Name',
-    'PAID' => 'Plan Type',
-    'DATA_FROM' => 'Plan Status',
-    'DATA_TO' => 'Plan Description',
+    'PAID' => 'Paid',
+    'DATA_FROM' => 'Data From',
+    'DATA_TO' => 'Data To',
     'NO_DATA_AVAILABLE' => 'No Data Available',
 
     //Model Create
@@ -23,5 +23,6 @@ return [
 
     //Model Edit
     'PAY' => 'Plan Price',
-    'EDIT_STANDARD_SUBSCRIPTION' => 'Edit Standard Subscription'
+    'EDIT_STANDARD_SUBSCRIPTION' => 'Edit Standard Subscription',
+    "PRICE" => "Price",
 ];

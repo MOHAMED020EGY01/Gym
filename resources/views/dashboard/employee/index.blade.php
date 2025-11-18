@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
 <link rel="stylesheet" href="{{ asset('css/SearchTool/Search.css') }}">
 @endsection
-<div class="container p-4">
+<div class="container-fluid">
     <div class="row" style="justify-content: space-between;">
         <div class="col-12">
             {{------------ Toolbar ---------------}}

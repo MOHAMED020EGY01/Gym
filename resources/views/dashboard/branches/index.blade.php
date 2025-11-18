@@ -4,11 +4,11 @@
 @section('content')
 {{-- Styles --}}
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/branches/StyleBranches.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/branches/StyleBranches.css') }}">
+    <link rel="stylesheet" href="{{ asset(path: 'css/Model/style.css') }}">
 @endsection
 
-<div class="container-fluid py-4 rtl">
+<div class="container-fluid rtl">
     <div class="d-flex flex-wrap gap-4 justify-content-start">
         <div style="flex: 1 1 220px; max-width: 240px;">
             <div class="card create-branch-card h-100 d-flex justify-content-center align-items-center"
@@ -52,30 +52,5 @@
     </div>
 </div>
 
-
-
-<!-- Modal for Creating a Branch -->
-<div class="modal fade " id="createBranchModal" tabindex="-1" aria-labelledby="createBranchModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="createBranchModalLabel">{{ __('branhes/branhes.ADD_NEW_BRANCH') }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <form action="{{ route('branches.store') }}" method="POST" class="rtl">
-                @csrf
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label for="branchName" class="form-label">{{ __('branhes/branhes.BRANCH_NAME') }}</label>
-                        <input type="text" class="form-control" id="branchName" name="name" required>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('branhes/branhes.CANCEL') }}</button>
-                    <button type="submit" class="btn btn-primary">{{ __('branhes/branhes.CREATE') }}</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+@include("dashboard.branches.ModelCreateBranche")
 @endsection

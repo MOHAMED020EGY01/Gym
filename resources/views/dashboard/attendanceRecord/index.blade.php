@@ -30,7 +30,7 @@
 @endsection
 
 
-<div class="container p-4">
+<div class="container-fluid">
     <div class="row">
         <div class="col-12">
             <!--------------------------- Search Tool------------------------------- -->
