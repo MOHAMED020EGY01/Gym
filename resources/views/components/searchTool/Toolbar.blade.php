@@ -46,5 +46,6 @@
                 <i class="fas fa-user me-2"></i> {{ $TotalPage }}
             </span>
         @endif
+        
     </div>
 </div>

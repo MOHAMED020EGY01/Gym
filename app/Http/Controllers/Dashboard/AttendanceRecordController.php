@@ -7,125 +7,97 @@ use App\Models\AttendanceRecord;
 use App\Models\Branche;
 use App\Models\Subscriber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class AttendanceRecordController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
+
         $query = request();
-        $recordsQuery = AttendanceRecord::query();
-        if ($query->has('branche') && !empty($query->query('branche'))) {
-            $recordsQuery->where('branches_id', $query->query('branche'));
-        }
+        $records = AttendanceRecord::whereHas('subscriber', function ($q) use ($query) {
+            $q->filter($query->only(
+                [
+                'SearchByCode',
+                'SearchByName',
+                'SearchByPhone',
+                'SearchByBranch'
+            ]));
+        })->paginate(20);
+        $Total = $records->total();
 
-        $recordsAll = $recordsQuery->count();
-        $branches = Branche::select('id', 'name')->get();
-        $records = $recordsQuery->with(['subscriber', 'branche'])->paginate(10);
+        $branches = Branche::pluck('name','id');
 
-        return view('dashboard.attendanceRecord.index', compact('records', 'branches', 'recordsAll'));
+        return view('dashboard.attendanceRecord.index', compact('records', 'branches', 'Total'));
     }
+
     public function recordSearch(Request $request)
     {
+        //* Delete Cache if found
+        if (Cache::has('AttendanceRecordsubscriber_id')) {
+            Cache::forget('AttendanceRecordsubscriber_id');
+        }
+
+        //* get the subscriber
         $subscriber = Subscriber::where(function ($query) use ($request) {
             if ($request->filled('search_code')) {
                 $query->orWhere('code', $request->search_code);
-            }
-            if ($request->filled('search_phone')) {
+            } else if ($request->filled('search_phone')) {
                 $query->orWhere('phone', $request->search_phone);
+            } else {
+                $query->whereRaw('1 = 0');
             }
         })->first();
 
+
+        //* Success
         if ($subscriber) {
+            //* Create Cahe AttendanceRecordsubscriber_id
+            Cache::put('AttendanceRecordsubscriber_id', $subscriber->id, now()->addMinutes(10));
             return response()->json([
                 'exists' => true,
-                'message' => 'founded ' . $subscriber->name,
-                'id' => $subscriber->id,
-                'name' => $subscriber->name,
-                'subscriber' => $subscriber,
-                'branche_id' => $subscriber->branches_id
-            ]);
-        } else {
-            return response()->json([
-                'exists' => false,
-                'message' => 'Not founded'
+                'message' => "founded [$subscriber->name] you have 10 minutes to create record",
             ]);
         }
+        return response()->json([
+            'exists' => false,
+            'message' => 'Not founded'
+        ]);
     }
 
-
-    /**
-     * Show the form for creating a new resource.
-     */
     public function createRecord(Request $request)
     {
         try {
-            $subscriber = Subscriber::find($request->subscriber_id);
-    
+            // Retrieve subscriber ID from cache and input criteria
+            $subscriber = Subscriber::where('id', Cache::get('subscriber_id'))
+                ->where(function ($query) use ($request) {
+                    $query->where('code', $request->post('search_code'))
+                        ->orWhere('phone', $request->post('search_phone'));
+                })
+                ->first();
+
+            //* Delete Cache if found
+            if (Cache::has('AttendanceRecordsubscriber_id')) {
+                Cache::forget('AttendanceRecordsubscriber_id');
+            }
+
             if ($subscriber) {
                 $attendanceRecord = new AttendanceRecord();
                 $attendanceRecord->subscriber_id = $subscriber->id;
                 $attendanceRecord->date_time = now();
-                $attendanceRecord->branches_id = $request->branches_id;
+                $attendanceRecord->branches_id = $subscriber->branche_id;
                 $attendanceRecord->save();
-    
-                return response()->json(['success' => true, 'message' => 'Record created successfully']);
-            } else {
-                return response()->json(['success' => false, 'message' => 'Subscriber not found']);
+
+                return response()->json(['message' => 'Record created successfully']);
             }
+
+            return response()->json(['message' => 'Subscriber not found']);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Error: ' . $e->getMessage(),
             ], 500);
         }
-    }
-    
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request, $branch)
-    {
-
-        AttendanceRecord::create([
-            'date_time' => now()->format('Y-m-d H:i:s'),
-            'subscriber_id' => $request->subscriber_id,
-            'branches_id' => $branch,
-        ]);
-        return redirect()->route('attendanceRecord')->with('success', 'Attendance Record created successfully');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

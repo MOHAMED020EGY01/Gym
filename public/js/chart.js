@@ -1,8 +1,3 @@
-/**
- * PowerFit Gym - Admin Dashboard JavaScript Chart
- * This file contains functionality Chart
- */
-
 document.addEventListener('DOMContentLoaded', function() {
     'use strict';
     // Initialize Charts

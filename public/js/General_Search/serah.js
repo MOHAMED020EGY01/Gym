@@ -2,10 +2,11 @@ addEventListener("DOMContentLoaded", function () {
     const form = document.getElementById("search-form");
     const resetButton = document.querySelectorAll('button[type="reset"]');
     const filterButton = document.getElementById("filter");
-    
+
+    checkInitialInputs()
     // Filter Function Toggle
     filterButton.addEventListener("click", function () {
-        toggleSearch()
+        toggleSearch();
     });
 
     //Reset Function
@@ -15,6 +16,25 @@ addEventListener("DOMContentLoaded", function () {
         });
     });
 
+
+    function checkInitialInputs() {
+        const inputs = form.querySelectorAll("input");
+
+        let hasAnyValue = false;
+
+        inputs.forEach((field) => {
+            console.log(field);
+            
+            if (field.value.trim() !== "") {
+                hasAnyValue = true;
+            }
+        });
+
+        if (hasAnyValue) {
+            form.classList.add("show");
+            form.classList.remove("search-tool-hide");
+        }
+    }
     //Toggle Search Function Show & Hide
     function toggleSearch() {
         form.classList.toggle("show");

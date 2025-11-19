@@ -29,6 +29,8 @@
     <!-- JQ CDN -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
+    <!-- Global JS -->
+    <script src="{{ asset('js/glopal.js') }}"></script>
 </head>
 
 <body>
@@ -101,7 +103,7 @@
                 <div class="d-flex gap-1 my-2">
                     <div class="input-group">
                         <label class="input-group-text" for="categorySelect">{{ __('navbar/navbar.LANGUAGE') }}</label>
-                        <select class="form-select" id="categorySelect" onchange="changeLanguage(this)">
+                        <select class="form-select" id="categorySelect">
                             @foreach (LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
                                 <option value="{{ $localeCode }}"
                                     {{ app()->getLocale() == $localeCode ? 'selected' : '' }}>
@@ -130,14 +132,15 @@
         </div>
     </div>
 
+    <!-- Alerts -->
+    <div id="AlertApend"></div>
 
+
+
+<!-------------------------- CDN JS  ------------------------->
     <!-- Bootstrap Bundle with Popper -->
     <script src="{{ asset('lib/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <!-- Custom Scripts -->
-    <script src="{{ asset('js/darkmode.js') }}"></script>
-    <script src="{{ asset('js/responsive-tables.js') }}"></script>
-    <script src="{{ asset('js/translate.js') }}"></script>
-
     @yield('scripts')
 </body>
 

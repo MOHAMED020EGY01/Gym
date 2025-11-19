@@ -16,6 +16,9 @@ protected $fillable = [
         'branches_id',
     ];
 
+
+
+    //******** Relationship ********//
     public function subscriber()
     {
         return $this->belongsTo(Subscriber::class);
