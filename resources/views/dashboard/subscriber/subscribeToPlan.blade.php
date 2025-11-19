@@ -20,12 +20,12 @@
                             <table class="table align-items-center mb-0">
                                 <thead>
                                     <tr>
-                                        <th>{{ __('allPlan/allPlan.NAME') }}</th>
-                                        <th>{{ __('allPlan/allPlan.LESSONS') }}</th>
-                                        <th>{{ __('allPlan/allPlan.PAID') }}</th>
-                                        <th>{{ __('allPlan/allPlan.DATA_FROM') }}</th>
-                                        <th>{{ __('allPlan/allPlan.DATA_TO') }}</th>
-                                        <th>{{ __('allPlan/allPlan.PAY') }}</th>
+                                        <th>Plan Name</th>
+                                        <th>Lessons</th>
+                                        <th>Paid</th>
+                                        <th>Start Data</th>
+                                        <th>End Date</th>
+                                        <th>PAY</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -33,10 +33,16 @@
                                         @foreach ($subscriber->StandardSubscriptions as $StandardSubscription)
                                             <tr class="{{ $StandardSubscription->pivot->is_active ? 'table-success' : '' }}">
                                                 <td>{{ $StandardSubscription->name }}</td>
-                                                <td>{{ $StandardSubscription->lessons }}</td>
-                                                <td>{{ $StandardSubscription->pivot->paid }}/
+
+                                                <td>{{ $StandardSubscription->pivot->AttendanceLessons }}/
+                                                    {{ $StandardSubscription->lessons }}
+                                                </td>
+
+                                                <td>
+                                                    {{ $StandardSubscription->pivot->paid }}/
                                                     {{ $StandardSubscription->price }}
                                                 </td>
+
                                                 <td>{{ $StandardSubscription->pivot->start_date }}</td>
                                                 <td>{{ $StandardSubscription->pivot->end_date }}</td>
                                                 <td>

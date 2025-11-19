@@ -19,15 +19,16 @@ class AttendanceRecordController extends Controller
         $records = AttendanceRecord::whereHas('subscriber', function ($q) use ($query) {
             $q->filter($query->only(
                 [
-                'SearchByCode',
-                'SearchByName',
-                'SearchByPhone',
-                'SearchByBranch'
-            ]));
+                    'SearchByCode',
+                    'SearchByName',
+                    'SearchByPhone',
+                    'SearchByBranch'
+                ]
+            ));
         })->paginate(20);
         $Total = $records->total();
 
-        $branches = Branche::pluck('name','id');
+        $branches = Branche::pluck('name', 'id');
 
         return view('dashboard.attendanceRecord.index', compact('records', 'branches', 'Total'));
     }
@@ -70,12 +71,15 @@ class AttendanceRecordController extends Controller
     {
         try {
             // Retrieve subscriber ID from cache and input criteria
-            $subscriber = Subscriber::where('id', Cache::get('subscriber_id'))
+            $subscriber = Subscriber::where('id', Cache::get('AttendanceRecordsubscriber_id'))
                 ->where(function ($query) use ($request) {
                     $query->where('code', $request->post('search_code'))
                         ->orWhere('phone', $request->post('search_phone'));
                 })
                 ->first();
+
+
+
 
             //* Delete Cache if found
             if (Cache::has('AttendanceRecordsubscriber_id')) {
@@ -89,6 +93,16 @@ class AttendanceRecordController extends Controller
                 $attendanceRecord->branches_id = $subscriber->branche_id;
                 $attendanceRecord->save();
 
+                $subscriptions = $subscriber
+                ->standardSubscriptions()
+                ->wherePivot('is_active', 1)
+                ->first();
+
+                $currentAttendans = $subscriptions->pivot->AttendanceLessons;
+                $next = $currentAttendans + 1;
+                $subscriptions->pivot->update([
+                    'AttendanceLessons' =>$next,
+                ]);
                 return response()->json(['message' => 'Record created successfully']);
             }
 

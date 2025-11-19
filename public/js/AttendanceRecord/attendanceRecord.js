@@ -4,9 +4,16 @@ $(document).ready(function () {
         const btnsSearch = $(".btn-search");
         const subscriberForm = $("#subscriberForm");
         const baseUrl = subscriberForm.attr("action");
+        const recordSubscriberModal = document.getElementById('recordSubscriberModal');
 
-        // Create Attendance
 
+        //* Reset Form After Hidden
+        recordSubscriberModal.addEventListener('hidden.bs.modal',function(){
+            subscriberForm[0].reset();
+             $("#modalMessage").text('')
+        })
+
+        //* Create Attendance Record
         subscriberForm.on("submit", function (e) {
             e.preventDefault();
             

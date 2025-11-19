@@ -57,7 +57,7 @@ class Subscriber extends Model
     public function standardSubscriptions()
     {
         return $this->belongsToMany(StandardSubscription::class, 'std_sb_fkeys', 'subscriber_id', 'standard_subscription_id')
-            ->withPivot('subscriber_id','standard_subscription_id','is_active','start_date','end_date','paid')
+            ->withPivot('subscriber_id','standard_subscription_id','AttendanceLessons','is_active','start_date','end_date','paid')
             ->withTimestamps();
     }
 

@@ -15,7 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('subscriber_id')->constrained('subscribers')->cascadeOnDelete();
             $table->foreignId('standard_subscription_id')->constrained('standard_subscriptions')->cascadeOnDelete();
-            $table->boolean('is_active')->default(false); 
+            $table->string('AttendanceLessons')->default(0);
+            $table->boolean('is_active')->default(false);
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
             $table->decimal('paid', 15, 2)->default(0);
