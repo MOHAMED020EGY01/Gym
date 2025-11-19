@@ -78,8 +78,7 @@ class AttendanceRecordController extends Controller
                 })
                 ->first();
 
-
-
+            
 
             //* Delete Cache if found
             if (Cache::has('AttendanceRecordsubscriber_id')) {
@@ -87,6 +86,15 @@ class AttendanceRecordController extends Controller
             }
 
             if ($subscriber) {
+
+                $records = $subscriber->attendanceRecords()->orderBy('date_time', 'desc')->first();
+                if ($records->date_time == now()->format('Y-m-d')) {
+                    return response()->json([
+                        'status' => "create rejected",
+                        'message' => "founded [$subscriber->name] already have record",
+                    ]);
+                }
+
                 $attendanceRecord = new AttendanceRecord();
                 $attendanceRecord->subscriber_id = $subscriber->id;
                 $attendanceRecord->date_time = now();
@@ -94,22 +102,28 @@ class AttendanceRecordController extends Controller
                 $attendanceRecord->save();
 
                 $subscriptions = $subscriber
-                ->standardSubscriptions()
-                ->wherePivot('is_active', 1)
-                ->first();
+                    ->standardSubscriptions()
+                    ->wherePivot('is_active', 1)
+                    ->first();
 
                 $currentAttendans = $subscriptions->pivot->AttendanceLessons;
                 $next = $currentAttendans + 1;
                 $subscriptions->pivot->update([
-                    'AttendanceLessons' =>$next,
+                    'AttendanceLessons' => $next,
                 ]);
-                return response()->json(['message' => 'Record created successfully']);
+                return response()->json([
+                    'status' => "create accepted",
+                    'message' => "Record created successfully",
+                ]);
             }
 
-            return response()->json(['message' => 'Subscriber not found']);
+            return response()->json([
+                'status' => "create rejected",
+                'message' => 'Subscriber not found',
+            ]);
         } catch (\Throwable $e) {
             return response()->json([
-                'success' => false,
+                'status' => "Error Server 500",
                 'message' => 'Error: ' . $e->getMessage(),
             ], 500);
         }
