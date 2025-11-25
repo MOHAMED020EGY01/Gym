@@ -107,7 +107,8 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="text-center">{{ __('subscriber.NO_DATA_AVAILABLE') }}
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            <i class="fa-solid fa-info-circle me-1"></i> {{ __('subscriber.NO_DATA_AVAILABLE') }}
                                         </td>
                                     </tr>
                                 @endforelse

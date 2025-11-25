@@ -5,7 +5,6 @@
 {{-- Styles --}}
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
-</link>
 <link rel="stylesheet" href="{{ asset('css/SearchTool/Search.css') }}">
 @endsection
 <x-alert />
@@ -80,7 +79,9 @@
                         @endforeach
                         @else
                         <tr>
-                            <td colspan="6" @class(['text-center'])>{{ __('subscribers/subscriber.NO_DATA_AVAILABLE') }}</td>
+                            <td colspan="6" @class(['text-center','py-4','text-muted'])>
+                                <i class="fa-solid fa-info-circle me-1"></i> {{ __('subscribers/subscriber.NO_DATA_AVAILABLE') }}
+                            </td>
                         </tr>
                         @endif
                     </tbody>

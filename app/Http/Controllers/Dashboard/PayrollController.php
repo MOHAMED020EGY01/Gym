@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
 use App\Models\Payroll;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,9 +12,9 @@ class PayrollController extends Controller
 {
     public function index(Request $request)
     {
-        $date_from = $request->date_from;
-        $date_to   = $request->date_to;
-        
+        $date_from = $request?->SearchByDateFrom;
+        $date_to = $request?->SearchByDateTo;
+
         if ($date_from && $date_to) {
             if ($date_from > $date_to) {
                 [$date_from, $date_to] = [$date_to, $date_from];
@@ -34,32 +33,32 @@ class PayrollController extends Controller
         return view('dashboard.Payrolls.index', compact('payrolls'));
     }
 
-    // with AjAx
-    public function show(Request $request,$date)
+
+    public function show(Request $request, $date)
     {
-        $name = $request->name ?? null;
-        $amount_due = $request->amount_due ?? null;
-        $query = Payroll::with('employee')
-        ->select('employee_date', 'employee_id', 'amount_due', 'paid_salary', 'date')
-        ->where('date', $date);
-        if($name){
-            $query = $query->whereHas('employee', function ($query) use ($name) {
-                $query->where('name', 'like', "%{$name}%");
-            });
-        }
-        if($amount_due){
-            $query = $query->where('amount_due', $amount_due);
-        }
+
+        $paidSalary = (float) $request?->SearchByPaidSalary;
+
+        $query = Payroll::with('employee')->whereHas('employee', function ($q) use ($request) {
+            $q->filter($request->only('SearchByName', 'SearchByPhone', 'SearchByAmountDue'));
+
+        })->when($request->has('SearchByPaidSalary'), function ($q) use ($paidSalary) {
+            $q->where('paid_salary', '>=', $paidSalary);
+        })->where('date', $date);
+
+
         $payrolls = $query->paginate(10);
 
-        
-        $totals = Payroll::select('employee_id',
-        DB::raw('SUM(amount_due) as total_amount_due'),
-        DB::raw('SUM(paid_salary) as total_paid_salary')
+
+        $totals = Payroll::select(
+            'employee_id',
+            DB::raw('SUM(amount_due) as total_amount_due'),
+            DB::raw('SUM(paid_salary) as total_paid_salary')
         )
-        ->groupBy('employee_id')
-        ->get()
-        ->keyBy('employee_id');
+            ->groupBy('employee_id')
+            ->get()
+            ->keyBy('employee_id');
+
 
         if ($request->ajax()) {
             return response()->json([
@@ -67,24 +66,18 @@ class PayrollController extends Controller
                 'totals' => $totals->values()->toArray(),
             ]);
         }
-        return view('dashboard.Payrolls.show', compact('payrolls','totals','date'));
+        return view('dashboard.Payrolls.show', compact('payrolls', 'totals', 'date'));
     }
 
 
 
-    public function store(Request $request, $employee_date)
+    public function store(Request $request, Payroll $payroll)
     {
 
-        $employee_date = Payroll::where('employee_date', $employee_date)->firstOrFail();
         $validator = Validator::make($request->all(), [
-            'paid_salary' => 'required|numeric|lte:' . $employee_date->amount_due,
+            'paid_salary' => 'required|numeric|lte:' . $payroll->amount_due,
         ]);
-        $total = $employee_date->paid_salary + $request->paid_salary;
-        if ($total > $employee_date->amount_due) {
-            return response()->json([
-                'errors' => 'The total amount is greater than the amount due'
-            ], 422);
-        }
+
 
         if ($validator->fails()) {
             return response()->json([
@@ -92,15 +85,23 @@ class PayrollController extends Controller
             ], 422);
         }
 
-        $employee_date->update([
+
+        $total = $payroll->paid_salary + $request->paid_salary;
+        if ($total > $payroll->amount_due) {
+            return response()->json([
+                'errors' => 'The total amount is greater than the amount due'
+            ], 422);
+        }
+
+
+        $payroll->update([
             'paid_salary' => $total,
         ]);
-
 
         return response()->json([
             'success' => true,
             'message' => 'Payroll updated successfully',
-            'redirect' => route('payrolls.show', $employee_date->date)
+            'redirect' => route('payrolls.show', $payroll->date)
         ]);
     }
 }

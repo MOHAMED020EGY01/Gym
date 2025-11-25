@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('payrolls', function (Blueprint $table) {
-            $table->string('employee_date')->primary();
+            $table->uuid('id')->primary();
             $table->foreignId('employee_id')->constrained('employees')->cascadeOnDelete();
             $table->unsignedFloat('amount_due')->nullable();
             $table->unsignedFloat('paid_salary')->nullable();

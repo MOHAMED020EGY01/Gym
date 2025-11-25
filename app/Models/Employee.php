@@ -62,6 +62,11 @@ class Employee extends Authenticatable
         $query->when($filters['SearchByBranch'] ?? false, fn($q, $branche) =>
             $q->where('branche_id', $branche)
         );
+
+        $query->when($filters['SearchByAmountDue'] ?? false, fn($q, $amount_due) =>
+            $q->where('amount_due', '>=' ,$amount_due)
+        );
+
     }
 
 

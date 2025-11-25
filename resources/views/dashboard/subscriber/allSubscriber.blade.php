@@ -67,7 +67,8 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center">{{ __('members/member.NO_DATA_AVAILABLE') }}
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="fa-solid fa-info-circle me-1"></i> {{ __('members/member.NO_DATA_AVAILABLE') }}
                                     </td>
                                 </tr>
                             @endforelse

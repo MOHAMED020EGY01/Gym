@@ -23,8 +23,9 @@ addEventListener("DOMContentLoaded", function () {
         let hasAnyValue = false;
 
         inputs.forEach((field) => {
+
+            console.log(`%cForm Search input`,"color: white ;background-color: #0d6e ; padding: 5px; border-radius: 5px" );
             console.log(field);
-            
             if (field.value.trim() !== "") {
                 hasAnyValue = true;
             }
