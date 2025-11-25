@@ -394,7 +394,7 @@ GYM_laravel/
 #### 1. Clone the Repository
 
 ```bash
-git clone <repository-url> gym-laravel
+git clone https://github.com/MOHAMED020EGY01/Gym.git gym-laravel
 cd gym-laravel
 ```
 
