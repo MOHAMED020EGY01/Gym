@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->date('date_time');
             $table->foreignId('subscriber_id')->constrained('subscribers')->cascadeOnDelete();
-            $table->foreignId('branches_id')->nullable()->constrained('branches')->nullOnDelete();
+            $table->foreignId('branche_id')->nullable()->constrained('branches')->nullOnDelete();
         });
     }
 

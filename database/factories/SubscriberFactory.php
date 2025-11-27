@@ -19,7 +19,7 @@ class SubscriberFactory extends Factory
     {
         return [
             'name' => $this->faker->name(),
-            'phone' => $this->faker->unique()->phoneNumber(),
+            'phone' => $this->faker->unique()->numerify('010########'),
             'code' => strtoupper(Str::random(6)),
             'gender' => $this->faker->randomElement(['male', 'female']),
             'branche_id' => \App\Models\Branche::inRandomOrder()->first()?->id,

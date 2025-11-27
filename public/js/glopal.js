@@ -69,7 +69,7 @@ addEventListener("DOMContentLoaded", function () {
             childList: true,
             subtree: true,
         });
-        window.AlertMessage = (message, color, icon) => {
+        window.AlertMessage = (message, color = "danger", icon) => {
             AlertApend.insertAdjacentHTML(
                 "beforeend",
                 `

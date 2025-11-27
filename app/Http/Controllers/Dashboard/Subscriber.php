@@ -42,7 +42,7 @@ class Subscriber extends Controller
         $branches = Branche::pluck('name', 'id');
         $gender = ModelsSubscriber::GENDER;
 
-        $subscribersQuery->filter(request()->only(['SearchByName', 'SearchByPhone', 'SearchByGender', 'SearchByCode']));
+        $subscribersQuery->filter(request()->only(['SearchByName', 'SearchByPhone', 'SearchByGender', 'SearchByCode','SearchByBranch']));
 
         $subscribers = $subscribersQuery->with(['branche'])
             ->orderBy('created_at', 'desc')

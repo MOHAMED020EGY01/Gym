@@ -71,4 +71,27 @@ class SubscriberRepository
     {
         $subscriber->delete();
     }
+
+    //* ********* Attendance Record Functions  ********** *//
+
+    public function findBySearchAttendance($code = null, $phone = null)
+    {
+        return Subscriber::where(function ($query) use ($code, $phone) {
+            if ($code) {
+                $query->orWhere('code', $code);
+            }
+            if ($phone) {
+                $query->orWhere('phone', $phone);
+            }
+        })->first();
+    }
+
+    public function findForAttendance($id, $code, $phone)
+    {
+        return Subscriber::where('id', $id)
+            ->where(function ($query) use ($code, $phone) {
+                $query->where('code', $code)
+                    ->orWhere('phone', $phone);
+            })->first();
+    }
 }

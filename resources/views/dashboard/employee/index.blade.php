@@ -1,6 +1,6 @@
 @extends('dashboard.layouts.app')
 @section('content')
-@section('title', __('title/title.EMPLOYEE'))
+@section('title', __('title/title.EMPLOYEE'). " " . "($TotalEmployee)")
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
@@ -11,8 +11,6 @@
         <div class="col-12">
             {{------------ Toolbar ---------------}}
             <x-searchTool.toolbar
-                Total="{{ $TotalEmployee }}"
-                TotalPage="{{$employees->count()}}"
                 filter="true"
                 print="true"
                 add="true"

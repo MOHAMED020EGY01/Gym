@@ -1,5 +1,5 @@
 @extends('dashboard.layouts.app')
-@section('title', __('title/title.MEMBERS'))
+@section('title', __('title/title.MEMBERS') . " " ."($subscribersAll)")
 @section('content')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
@@ -14,7 +14,7 @@
         <div class="col-12">
 
             {{-- ---------- Toolbar ------------- --}}
-            <x-searchTool.toolbar filter="true" print="true" Total="{{ $subscribersAll }}" />
+            <x-searchTool.toolbar filter="true" print="true" />
             {{-- ---------- Search Tool ------------- --}}
             <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET"
                 class="row gy-3">

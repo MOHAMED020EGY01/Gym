@@ -1,5 +1,5 @@
 @extends('dashboard.layouts.app')
-@section('title', __('title/title.ATTENDANCE_RECORD'))
+@section('title', __('title/title.ATTENDANCE_RECORD') . ' ' . "($Total)")
 @section('content')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
@@ -55,16 +55,14 @@
     <div class="row">
         <div class="col-12">
             <div class="card mb-4 shadow-sm rounded-4">
-
                 {{-- ---------- ToolBar ------------- --}}
-
-                <x-searchTool.Toolbar Total="{{ $Total }}" :filter="true" :print="true" :add="true"
-                    id="attendanceRecordAddBtn" data-bs-toggle="modal" data-bs-target="#recordSubscriberModal"
-                    title="{{ __('attendanceRecord.ADD_ATTENDANCE_RECORD') }}" />
+                <x-searchTool.Toolbar :filter="true" :print="true" :add="true" id="attendanceRecordAddBtn"
+                    data-bs-toggle="modal" data-bs-target="#recordSubscriberModal"
+                    branch_id="true" date_time="true" :branches="$branches"
+                    title="{{ __('attendanceRecord/attendanceRecord.ADD_ATTENDANCE_RECORD') }}" />
 
 
                 {{-- ---------- Search Tool ------------- --}}
-
                 <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET"
                     class="row gy-3">
                     <div class="card shadow-sm p-4 rounded-3">
@@ -75,63 +73,10 @@
                 </form>
 
                 <div class="card-body px-0 pt-0 pb-2">
-                    <div class="table-responsive p-0 d-none d-md-block">
-                        <table class="table align-items-center mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Code</th>
-                                    <th>Name</th>
-                                    <th>Phone</th>
-                                    <th>branch</th>
-                                    <th>join in</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($records as $record)
-                                    <tr>
-                                        <td>{{ $record->subscriber->code }}</td>
-                                        <td>
-                                            @if (strtolower($record->subscriber->Gender) === 'male')
-                                                <i class="fas fa-male text-primary"
-                                                    title="{{ __('subscriber.MALE') }}"></i>
-                                            @elseif(strtolower($record->subscriber->Gender) === 'female')
-                                                <i class="fas fa-female text-danger"
-                                                    title="{{ __('subscriber.FEMALE') }}"></i>
-                                            @endif
-                                            {{ $record->subscriber->name }}
-
-                                        </td>
-                                        <td>{{ $record->subscriber->phone }}</td>
-                                        <td>{{ $record->subscriber->branche->name }}</td>
-                                        <td>{{ $record->date_time }}</td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5" class="text-center text-muted py-4">
-                                            <i class="fa-solid fa-info-circle me-1"></i> {{ __('subscriber.NO_DATA_AVAILABLE') }}
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-
+                    {{-- عرض للكمبيوتر --}}
+                    @include('dashboard.attendanceRecord._table')
                     {{-- عرض للجوال --}}
-                    <div class="d-md-none p-2 bg-body-secondary text-body rounded-3 shadow-sm">
-                        @forelse ($records as $record)
-                            <div class="card mb-3 shadow-sm rounded-3">
-                                <div class="card-body">
-                                    <p><strong>Code:</strong> {{ $record->subscriber->code }}</p>
-                                    <p><strong>Name:</strong> {{ $record->subscriber->name }}</p>
-                                    <p><strong>Phone:</strong> {{ $record->subscriber->phone }}</p>
-                                    <p><strong>Gender:</strong> {{ $record->subscriber->Gender }}</p>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="text-center">{{ __('subscriber.NO_DATA_AVAILABLE') }}</div>
-                        @endforelse
-                    </div>
-
+                    @include('dashboard.attendanceRecord._mobile')
                     {{-- روابط الصفحات --}}
                     <div class="mt-3 d-flex justify-content-center">
                         {{ $records->withQueryString()->links('pagination::bootstrap-5') }}

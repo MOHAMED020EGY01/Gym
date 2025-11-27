@@ -4,20 +4,36 @@ $(document).ready(function () {
         const btnsSearch = $(".btn-search");
         const subscriberForm = $("#subscriberForm");
         const baseUrl = subscriberForm.attr("action");
-        const recordSubscriberModal = document.getElementById('recordSubscriberModal');
-
+        const recordSubscriberModal = document.getElementById(
+            "recordSubscriberModal"
+        );
+        const date_time = $("#date_time").val();
+        const branch_id = $("#branch_id").val();
+        console.log("date_time , branch_id", date_time, branch_id);
 
         //* Reset Form After Hidden
-        recordSubscriberModal.addEventListener('hidden.bs.modal',function(){
+        recordSubscriberModal.addEventListener("hidden.bs.modal", function () {
             subscriberForm[0].reset();
-             $("#modalMessage").text('')
-        })
+            $("#modalMessage").text("");
+        });
 
         //* Create Attendance Record
-        subscriberForm.on("submit", function (e) {
+        subscriberForm.off("submit").on("submit", function (e) {
             e.preventDefault();
-            
+
             const FormDataRecord = new FormData(subscriberForm[0]);
+
+            console.log(date_time);
+            if (date_time) {
+                FormDataRecord.append("date_time", date_time);
+            }
+            if (branch_id) {
+                FormDataRecord.append("branch_id", branch_id);
+            }
+            for (let [key, val] of FormDataRecord.entries()) {
+                console.log(key, val);
+            }
+
             $.ajax({
                 type: "POST",
                 url: baseUrl,
@@ -25,19 +41,62 @@ $(document).ready(function () {
                 contentType: false,
                 processData: false,
                 success: function (response) {
-                    $("#recordSubscriberModal").modal("hide");
-                    AlertMessage(
-                        response.message,
-                        "success",
-                        "fa-check-circle"
-                    );
-                    $("#table")
+                    if (response.status == 201) {
+                        $("#recordSubscriberModal").modal("hide");
+                        AlertMessage(
+                            response.message,
+                            `${response.color}`,
+                            "fa-check-circle"
+                        );
+                        $(".notFound").remove();
+                        let icon = null;
+                        console.log(response.data.gender);
+
+                        response.data.gender == "male"
+                            ? (icon = "fa-male text-primary")
+                            : (icon = "fa-female text-danger");
+
+                        $("#tableAttendanceRecord  tbody").prepend(
+                            `
+                            <tr class="bg-success">
+                                <td>${response.data.code}</td>
+                                <td>
+                                <i class="fas ${icon}"></i>
+                                ${response.data.name}
+                                </td>
+                                <td>${response.data.phone}</td>
+                                <td>${response.data.branche}</td>
+                                <td>${response.data.join_in}</td>
+                            </tr>
+                        `
+                        );
+                        $("#mobileAttendanceRecord").prepend(
+                            `
+                            <div class="card mb-3 shadow-sm rounded-3">
+                                <div class="card-body bg-success">
+                                    <p><strong>Code:</strong> ${response.data.code}</p>
+                                    <p><strong>Name:</strong> ${response.data.name}</p>
+                                    <p><strong>Phone:</strong> ${response.data.phone}</p>
+                                    <p><strong>Gender:</strong> ${response.data.gender}</p>
+                                    <p><strong>Join In:</strong> ${response.data.join_in}</p>
+                                </div>
+                            </div>
+                            `
+                        );
+                    } else {
+                        $("#recordSubscriberModal").modal("hide");
+                        AlertMessage(
+                            response.message,
+                            `${response.color}`,
+                            "fa-exclamation-triangle"
+                        );
+                    }
                 },
                 error: function (xhr) {
                     $("#recordSubscriberModal").modal("hide");
                     AlertMessage(
                         xhr.responseJSON.message,
-                        "danger",
+                        `${xhr.responseJSON.color}`,
                         "fa-exclamation-triangle"
                     );
                 },
@@ -47,28 +106,33 @@ $(document).ready(function () {
         //* Search Subscribers
 
         btnsSearch.each(function () {
-            $(this).on("click", function () {
-                const inputSearch = $(this).siblings("input");
-                const urlSearch = $(this).data("url");
-                $.get(
-                    urlSearch,
-                    {
-                        [inputSearch.attr("name")]: inputSearch.val(),
-                    },
-                    function (data) {
-                        console.log(data);
-                        if (data.exists) {
-                            $("#modalMessage")
-                                .text(data.message)
-                                .css("color", "green");
-                        } else {
-                            $("#modalMessage")
-                                .text(data.message)
-                                .css("color", "red");
+            $(this)
+                .off("click")
+                .on("click", function (e) {
+                    e.preventDefault();
+                    const inputSearch = $(this).siblings("input");
+                    const urlSearch = $(this).data("url");
+                    $.get(
+                        urlSearch,
+                        {
+                            [inputSearch.attr("name")]: inputSearch.val(),
+                        },
+                        function (data) {
+                            console.log(data);
+                            if (data.status == 200) {
+                                $("#modalMessage")
+                                    .text(data.message)
+                                    .removeClass("text-danger")
+                                    .addClass(`text-${data.color}`);
+                            } else {
+                                $("#modalMessage")
+                                    .text(data.message)
+                                    .removeClass("text-success")
+                                    .addClass(`text-${data.color}`);
+                            }
                         }
-                    }
-                );
-            });
+                    );
+                });
         });
     });
 });

@@ -13,7 +13,7 @@ class AttendanceRecord extends Model
 protected $fillable = [
         'date_time',
         'subscriber_id',
-        'branches_id',
+        'branche_id',
     ];
 
 
