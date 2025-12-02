@@ -1,4 +1,59 @@
 $(document).ready(function () {
+    (() => {
+        const date_time = $("#date_time");
+        const urlGetAttendance =
+            $("#urlGetAttendance").data("urlGetAttendance");
+
+        date_time.on("change", function () {
+            $.ajax({
+                type: "GET",
+                url: urlGetAttendance,
+                data: {
+                    date_time: date_time.val(),
+                },
+                success: function (response) {
+                    $(".notFound").remove();
+                    $("#tableAttendanceRecord  tbody").html("");
+                    $("#mobileAttendanceRecord").html("");
+                    response.records.data.forEach((element) => {
+                        let icon = null;
+                        console.log(element);
+                        element.subscriber.Gender == "male"
+                            ? (icon = "fa-male text-primary")
+                            : (icon = "fa-female text-danger");
+                        $("#tableAttendanceRecord  tbody").prepend(
+                            `
+                            <tr>
+                                <td>${element.subscriber.code}</td>
+                                <td>
+                                <i class="fas ${icon}"></i>
+                                ${element.subscriber.name}
+                                </td>
+                                <td>${element.subscriber.phone}</td>
+                                <td>${element.branche.name}</td>
+                                <td>${element.date_time}</td>
+                            </tr>
+                            `
+                        );
+                        $("#mobileAttendanceRecord").prepend(
+                            `
+                            <div class="card mb-3 shadow-sm rounded-3">
+                                <div class="card-body">
+                                    <p><strong>Code:</strong> ${element.subscriber.code}</p>
+                                    <p><strong>Name:</strong> ${element.subscriber.name}</p>
+                                    <p><strong>Phone:</strong> ${element.subscriber.phone}</p>
+                                    <p><strong>Gender:</strong> ${element.subscriber.Gender}</p>
+                                    <p><strong>Join In:</strong> ${element.date_time}</p>
+                                </div>
+                            </div>
+                            `
+                        );
+                    });
+                },
+            });
+        });
+    })();
+
     $("#recordSubscriberModal").on("show.bs.modal", function (event) {
         //* Initialize variables
         const btnsSearch = $(".btn-search");

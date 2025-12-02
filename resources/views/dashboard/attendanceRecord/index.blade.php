@@ -50,7 +50,7 @@
     </style>
 @endsection
 
-
+<div id="urlGetAttendance" data-urlGetAttendance="{{ route('attendanceRecord') }}"></div>
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
@@ -66,8 +66,8 @@
                 <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET"
                     class="row gy-3">
                     <div class="card shadow-sm p-4 rounded-3">
-                        <x-searchTool.search-tool SearchByCode="true" SearchByBranch="true" SearchByName="true"
-                            SearchByPhone="true" :branches="$branches" widthBranch="col-lg-6 col-md-6 col-12"
+                        <x-searchTool.search-tool SearchByCode="true" SearchByName="true"
+                            SearchByPhone="true"
                             widthName="col-lg-6 col-md-6 col-12" widthPhone="col-lg-6 col-md-6 col-12" />
                     </div>
                 </form>

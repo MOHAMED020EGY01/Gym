@@ -17,16 +17,17 @@ class AttendanceRecordService
         $this->subs = $subs;
     }
 
+    /**
+     * Summary of search
+     * @param mixed $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function search($request)
     {
         $sessionKey = $request->session()->getId();
-        $lock = Cache::lock("search_attendance_lock_{$sessionKey}", 5);
-        if (!$lock->get()) {
-            return ApiResponse::error('Another request is being processed', 429);
-        }
+        $lock = $this->lookRequest($sessionKey, "search_attendance_lock");
 
         try {
-            $sessionKey = $request->session()->getId();
             $cacheKey = "attendance_subscriber_{$sessionKey}";
 
             $subscriber = $this->subs->findBySearchAttendance(
@@ -48,59 +49,67 @@ class AttendanceRecordService
         return ApiResponse::success("Subscriber [$subscriber->name] found");
     }
 
+    /**
+     * Summary of createRecord
+     * @param mixed $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function createRecord($request)
     {
-        //* lock
         $sessionKey = $request->session()->getId();
         $cacheKey = "attendance_subscriber_{$sessionKey}";
 
-        $lock = Cache::lock("attendance_lock_{$sessionKey}", 5);
-
-        if (!$lock->get()) {
-            return ApiResponse::error('Another request is being processed', 429);
-        }
+        //* lock
+        $lock = $this->lookRequest($sessionKey, "attendance_lock");
         Log::info($request->all());
         try {
+            //* Get Subscriber && check if found or no 
             $subscriber_id = Cache::get($cacheKey);
-
             $subscriber = $this->subs->findForAttendance(
                 $subscriber_id,
                 $request->search_code,
                 $request->search_phone
             );
-            Log::info("subscriber",["subscriber",$subscriber]);
+
             if (!$subscriber) {
                 return ApiResponse::error('Subscriber not found', 404);
             }
 
-            //* active standard Subscriptions
+            //* Check the when Join
+            if ($request->date_time == null) {
+                $lastRecord = $subscriber->attendanceRecords()->latest('date_time')->first();
+                if ($lastRecord && $lastRecord->date_time == now()->format('Y-m-d')) {
+                    return ApiResponse::error("Already has attendance today", 400);
+                }
+            } else {
+                $lastRecord = $subscriber->attendanceRecords()->get();
+                foreach ($lastRecord as $record) {
+                    if ($record->date_time == $request->date_time) {
+                        return ApiResponse::error("Already has attendance today", 400);
+                    }
+                }
+            }
+
+            //* Check if have standard Active or no 
             $active = $subscriber->standardSubscriptions()
                 ->wherePivot('is_active', 1)->first();
-            Log::info("active",["active",$active]);
             if (!$active) {
-                Log::info("Subscriber has no active subscription");
                 return ApiResponse::error("Subscriber has no active subscription", 400);
             }
-            Log::info("after",["after",$active]);
-            $lastRecord = $subscriber->attendanceRecords()->latest('date_time')->first();
 
-            if ($lastRecord && $lastRecord->date_time == now()->format('Y-m-d')) {
-                return ApiResponse::error("Already has attendance today", 400);
-            }
-            Log::info("lastRecord",["lastRecord",$request->branch_id]);
-            Log::info("sRecord",["sRecord",$subscriber->branche_id]);
-            Log::info("if",["if",($request->branch_id ?: $subscriber->branche_id)]);
-
-
+            //* Create Attendance Records
             $record = $subscriber->attendanceRecords()->create([
                 "date_time" => $request->date_time ?: now()->format('Y-m-d'),
                 "branche_id" => $request->branch_id ?: $subscriber->branche_id,
             ]);
 
+            //* Update the AttendanceLessons
             $active->pivot->increment('AttendanceLessons');
 
+            //* Clear the cache
             Cache::forget($cacheKey);
 
+            //* Send Data
             return ApiResponse::success(
                 "Attendance record created",
                 201,
@@ -113,9 +122,20 @@ class AttendanceRecordService
                     "join_in" => $record->date_time,
                 ],
             );
-
+            //* unlock Request 
         } finally {
             $lock->release();
         }
+    }
+
+    private function lookRequest($sessionKey, $nameCacheLook)
+    {
+
+        $lock = Cache::lock("{$nameCacheLook}_{$sessionKey}", 5);
+
+        if (!$lock->get()) {
+            return ApiResponse::error('Another request is being processed', 429);
+        }
+        return $lock;
     }
 }
