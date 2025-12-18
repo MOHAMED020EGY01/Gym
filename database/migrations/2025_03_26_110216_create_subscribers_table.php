@@ -19,6 +19,8 @@ return new class extends Migration
             $table->enum('Gender',['male','female'])->default('male');
             $table->foreignId('branche_id')->nullable()->constrained('branches')->nullOnDelete();
             $table->timestamps();
+            $table->softDeletes();
+            $table->timestamp('restored_at')->nullable();
         });
     }
 

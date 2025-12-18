@@ -21,6 +21,5 @@ Route::group(
         'middleware' => [ 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath' ]
     ], function(){
 require __DIR__.'/PDF/pdf.php';
-require __DIR__.'/dashboard/mainDashboard.php';
-require __DIR__.'/auth.php';
+require __DIR__.'/mainDashboard.php';
 });

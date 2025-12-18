@@ -74,9 +74,9 @@
 
                 <div class="card-body px-0 pt-0 pb-2">
                     {{-- عرض للكمبيوتر --}}
-                    @include('dashboard.attendanceRecord._table')
+                    @include('dashboard.attendanceRecord.table')
                     {{-- عرض للجوال --}}
-                    @include('dashboard.attendanceRecord._mobile')
+                    @include('dashboard.attendanceRecord.mobile')
                     {{-- روابط الصفحات --}}
                     <div class="mt-3 d-flex justify-content-center">
                         {{ $records->withQueryString()->links('pagination::bootstrap-5') }}

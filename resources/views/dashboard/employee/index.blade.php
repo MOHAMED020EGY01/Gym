@@ -9,6 +9,7 @@
 <div class="container-fluid">
     <div class="row" style="justify-content: space-between;">
         <div class="col-12">
+            <a class="btn btn-primary" href="{{ route('employee.trashed') }}">trashed</a>
             {{------------ Toolbar ---------------}}
             <x-searchTool.toolbar
                 filter="true"
@@ -36,108 +37,10 @@
                     {{ $employees->withQueryString()->links('pagination::bootstrap-5') }}
                 </div>
                 {{-- Desktop View --}}
-                <div class="table-responsive p-2 d-none d-lg-block rtl">
-                    <table id="tablePrint" class="table align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>{{ __('tableEmployee/employee.IMAGE') }}</th>
-                                <th>{{ __('tableEmployee/employee.NAME') }}</th>
-                                <th>{{ __('tableEmployee/employee.PHONE') }}</th>
-                                <th>{{ __('tableEmployee/employee.STATUS') }}</th>
-                                <th>{{ __('tableEmployee/employee.TYPE_SALARY') }}</th>
-                                <th>{{ __('tableEmployee/employee.BRANCHES') }}</th>
-                                <th>{{ __('tableEmployee/employee.Amount_due') }}</th>
-                                <th>{{ __('tableEmployee/employee.OPERATIONS') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse ($employees as $employee)
-                            <tr>
-                                <td>
-                                    <img src="{{ $employee->default_image }}" alt="Employee Image" width="50" height="50" class="rounded-circle object-fit-cover">
-                                </td>
-                                <td>{{ $employee->name }}</td>
-                                <td>{{ $employee->phone }}</td>
-                                <td>
-                                    @if($employee->status)
-                                    <span class="badge bg-success">{{ __('tableEmployee/employee.ACTIVE') }}</span>
-                                    @else
-                                    <span class="badge bg-danger">{{ __('tableEmployee/employee.INACTIVE') }}</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    {{ $employee->type_salary }}
-                                </td>
-                                <td>
-                                    {{ $employee->branche->name }}
-                                </td>
-                                <td>
-                                    {{ $employee->amount_due }}
-                                </td>
-                                <td>
-                                    <button class="edit-form-Employee" type="button" modal="true"
-                                        data-id="{{ $employee->id }}"
-                                        style="outline: none; background: transparent; border: none;">
-                                        <i class="fas fa-edit text-primary"></i>
-                                    </button>
-
-                                    <button class="delete-form-Employee" type="button" modal="true"
-                                        data-id="{{ $employee->id }}" style="outline: none; background: transparent; border: none;">
-                                        <i class="fas fa-trash-alt text-danger"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="7" class="text-center">{{ __('tableEmployee/employee.NO_DATA_AVAILABLE') }}</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
+                @include('dashboard.employee.view.table')
                 {{------------ Card View ---------------}}
                 {{-- Mobile View --}}
-                <div class="d-lg-none p-2 rtl">
-                    @forelse ($employees as $employee)
-                    <div class="card mb-3 shadow-sm rounded-3">
-                        <div class="card-body">
-                            <div>
-                                <img src="{{ $employee->default_image }}" alt="Employee Image" width="50" height="50" class="rounded-circle object-fit-cover">
-                            </div>
-                            <div class="d-flex align-items-center mb-3">
-                                <div>
-                                    <h6 class="mb-0"><strong>{{ __('tableEmployee/employee.NAME') }} :</strong> {{ $employee->name }}</h6>
-                                    <small><strong>{{ __('tableEmployee/employee.PHONE') }} :</strong> {{ $employee->phone }}</small>
-                                </div>
-                            </div>
-                            <p><strong>{{ __('tableEmployee/employee.STATUS') }}:</strong>
-                                @if($employee->status)
-                                <span class="badge bg-success">{{ __('tableEmployee/employee.ACTIVE') }}</span>
-                                @else
-                                <span class="badge bg-danger">{{ __('tableEmployee/employee.INACTIVE') }}</span>
-                                @endif
-                            </p>
-                            <p><strong>{{ __('tableEmployee/employee.TYPE_SALARY') }}:</strong> {{ $employee->type_salary }}</p>
-                            <p><strong>{{ __('tableEmployee/employee.BRANCHES') }}:</strong> {{ $employee->branche->name }}</p>
-                            <p><strong>{{ __('tableEmployee/employee.Amount_due') }}:</strong> {{ $employee->amount_due }}</p>
-                            <div class="d-flex justify-content-end">
-                                <button class="edit-form-Employee" type="button" modal="true"
-                                    data-id="{{ $employee->id }}"
-                                    style="outline: none; background: transparent; border: none;">
-                                    <i class="fas fa-edit text-primary"></i>
-                                </button>
-
-                                <button class="delete-form-Employee" type="button" modal="true"
-                                    data-id="{{ $employee->id }}" style="outline: none; background: transparent; border: none;">
-                                    <i class="fas fa-trash-alt text-danger"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    @empty
-                    <div class="text-center">{{ __('tableEmployee/employee.NO_DATA_AVAILABLE') }}</div>
-                    @endforelse
-                </div>
+                @include('dashboard.employee.view.mobile')
             </div>
         </div>
     </div>
@@ -148,8 +51,6 @@
 </div>
 
 
-<!-- Full Page Spinner Overlay -->
- <x-spinner/>
 
 
 <div id="modal-container"></div>

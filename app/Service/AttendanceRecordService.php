@@ -96,11 +96,13 @@ class AttendanceRecordService
             if (!$active) {
                 return ApiResponse::error("Subscriber has no active subscription", 400);
             }
-
+            Log::info("active",['active' => $active]);
+            Log::info($active->name);
             //* Create Attendance Records
             $record = $subscriber->attendanceRecords()->create([
                 "date_time" => $request->date_time ?: now()->format('Y-m-d'),
                 "branche_id" => $request->branch_id ?: $subscriber->branche_id,
+                'standardRecord'=> $active->name
             ]);
 
             //* Update the AttendanceLessons

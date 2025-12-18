@@ -21,6 +21,8 @@ return new class extends Migration
             ->default('day');
 
             $table->timestamps();
+            $table->softDeletes();
+            $table->timestamp('restored_at')->nullable();
         });
     }
 

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('attendance_records', function (Blueprint $table) {
             $table->id();
             $table->date('date_time');
+            $table->string('standardRecord');
             $table->foreignId('subscriber_id')->constrained('subscribers')->cascadeOnDelete();
             $table->foreignId('branche_id')->nullable()->constrained('branches')->nullOnDelete();
         });

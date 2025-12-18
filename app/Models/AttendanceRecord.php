@@ -14,6 +14,7 @@ protected $fillable = [
         'date_time',
         'subscriber_id',
         'branche_id',
+        'standardRecord'
     ];
 
 

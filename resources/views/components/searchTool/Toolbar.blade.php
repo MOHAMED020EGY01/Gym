@@ -32,7 +32,7 @@
         <div class="d-flex gap-2">
             <div>
                 @if ($date_time == true)
-                    <x-form.input id="date_time" name="date_time" type="date" />
+                    <x-form.input id="date_time" name="date_time" type="date" value="{{ now()->format('Y-m-d') }}" />
                 @endif
             </div>
             <div>

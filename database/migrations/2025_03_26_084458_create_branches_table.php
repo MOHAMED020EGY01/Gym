@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('address')->nullable();
             $table->string('phone')->unique()->nullable();
             $table->timestamp('created_at');
+            $table->softDeletes();
+            $table->timestamp('restored_at')->nullable();
         });
     }
 

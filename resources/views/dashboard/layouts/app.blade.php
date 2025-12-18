@@ -9,13 +9,7 @@
     <!-- Bootstrap CSS -->
     <link href="{{ asset('lib/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-        crossorigin="anonymous" referrerpolicy="no-referrer" /> <!-- Chart.js -->
-    <script src="{{ asset('lib/chartjs/chart.js') }}"></script>
-
-    <!-- Flag -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.4.3/css/flag-icon.min.css">
+    <link rel="stylesheet" href="{{ asset('lib/fontawesome-free-7.1.0-web/css/all.min.css') }}">
 
     <!-- Custom CSS -->
     @if (app()->getLocale() == 'ar')
@@ -25,15 +19,19 @@
     @endif
     @yield('styles')
 
-
+    <!-- Bootstrap Bundle with Popper -->
+    <script src="{{ asset('lib/bootstrap/bootstrap.bundle.min.js') }}"></script>
+    <!-- Chart.js -->
+    <script src="{{ asset('lib/chartjs/chart.js') }}"></script>
     <!-- JQ CDN -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-
+    <script src="{{ asset('lib/jq/jquery-3.7.1.min.js') }}"></script>
     <!-- Global JS -->
     <script src="{{ asset('js/glopal.js') }}"></script>
 </head>
 
 <body>
+    <x-spinner />
+
     <div class="dashboard-container">
         <!-- Sidebar -->
         <div class="sidebar" id="sidebar">
@@ -50,14 +48,14 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('MembersAll') ? 'active' : '' }}"
-                        href="{{ route('MembersAll') }}">
+                    <a class="nav-link {{ request()->routeIs('members.index') ? 'active' : '' }}"
+                        href="{{ route('members.index') }}">
                         <i class="fas fa-users me-2"></i> {{ __('navbar/navbar.MEMBERS') }}
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('StandardSubscription.index') ? 'active' : '' }}"
-                        href="{{ route('StandardSubscription.index') }}">
+                    <a class="nav-link {{ request()->routeIs('standardSubscription.index') ? 'active' : '' }}"
+                        href="{{ route('standardSubscription.index') }}">
                         <i class="fas fa-credit-card me-2"></i> {{ __('navbar/navbar.STANDARD') }}
                     </a>
                 </li>
@@ -136,10 +134,25 @@
     <div id="AlertApend"></div>
 
 
+    <script>
+        $(function() {
+            $('body').on('click', 'a', function() {
+                const href = $(this).attr('href');
 
-<!-------------------------- CDN JS  ------------------------->
-    <!-- Bootstrap Bundle with Popper -->
-    <script src="{{ asset('lib/bootstrap/bootstrap.bundle.min.js') }}"></script>
+                if (href && href.includes('#')) {
+                    return;
+                }
+
+                $('#spinner-overlay').removeClass('d-none');
+            });
+        });
+        $(window).on('pageshow', function(event) {
+            $('#spinner-overlay').addClass('d-none');
+        });
+        $(window).on('beforeunload', function() {
+            $('#spinner-overlay').removeClass('d-none');
+        });
+    </script>
     <!-- Custom Scripts -->
     @yield('scripts')
 </body>

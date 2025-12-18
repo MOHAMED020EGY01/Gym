@@ -32,7 +32,7 @@
                             </div>
                         </div>
                         <div class="card-footer d-flex align-items-center justify-content-between">
-                            <a id="totamMember" href="{{ route('StandardSubscription.index') }}"
+                            <a id="totamMember" href="{{ route('standardSubscription.index') }}"
                                 class="text-white text-decoration-none small">View Details</a>
                             <div class="small text-white"><i class="fas fa-angle-right"></i></div>
                         </div>

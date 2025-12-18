@@ -19,7 +19,7 @@ class PayController extends Controller
         with('standardSubscriptions')
         ->findOrFail($subscriberId);
         $standardSubscriptions = StandardSubscription::all();
-        return view('dashboard.subscriber.subscribeToPlan'
+        return view('dashboard.subscriber.subscriberToPlan.subscribeToPlan'
         , compact('subscriber', 'standardSubscriptions'));
     }
 
@@ -170,7 +170,7 @@ class PayController extends Controller
         $standardSubscriptions = StandardSubscription::all();
         $subscriber = ModelsSubscriber::with('standardSubscriptions')->findOrFail($subscriberId);
 
-        return view('dashboard.subscriber.modelSubscriptionToPlan.ModelAddPlan',[
+        return view('dashboard.subscriber.subscriberToPlan.modal.ModalAddPlan',[
             'standardSubscriptions'=>$standardSubscriptions,
             'subscriber'=>$subscriber,
         ]);
@@ -181,6 +181,6 @@ class PayController extends Controller
     {
         $standardSubscription = StandardSubscription::findOrFail($id);
         $subscriber = ModelsSubscriber::with('standardSubscriptions')->findOrFail($subscriberId);
-        return view('dashboard.subscriber.modelSubscriptionToPlan.ModelEditPlan', compact('standardSubscription','subscriber'));
+        return view('dashboard.subscriber.subscriberToPlan.modal.ModalEditPlan', compact('standardSubscription','subscriber'));
     }
 }

@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Branche extends Model
 {
-    use HasFactory;
+    use HasFactory,SoftDeletes;
 
     const UPDATED_AT = null;
 
@@ -17,7 +18,7 @@ class Branche extends Model
         'phone',
     ];
 
-    public function user()
+    public function employees()
     {
         return $this->hasMany(Employee::class);
     }
