@@ -78,8 +78,9 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#reports">
-                        <i class="fas fa-chart-bar me-2"></i> {{ __('navbar/navbar.REPORTS') }}
+                    <a class="nav-link {{ request()->routeIs('trashed.dashboard') ? 'active' : '' }}"
+                        href="{{ route('trashed.dashboard') }}">
+                        <i class="fas fa-trash me-2"></i> {{ __('navbar/navbar.TRASHED') }}
                     </a>
                 </li>
                 <li class="nav-item">
@@ -135,6 +136,7 @@
 
 
     <script>
+
         $(function() {
             $('body').on('click', 'a', function() {
                 const href = $(this).attr('href');
@@ -152,6 +154,19 @@
         $(window).on('beforeunload', function() {
             $('#spinner-overlay').removeClass('d-none');
         });
+    </script>
+
+    <script>
+        const sidebar = document.getElementById('mobile-toggle-sidebar');
+        const sidebarElement = document.getElementById('sidebar');
+
+        sidebar.addEventListener('click', function() {
+            sidebarElement.classList.toggle('show');
+        });
+        sidebarElement.addEventListener('click', function() {
+            sidebarElement.classList.remove('show');
+        });
+
     </script>
     <!-- Custom Scripts -->
     @yield('scripts')

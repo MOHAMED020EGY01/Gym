@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Dashboard\Branche;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branche;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class LoadModalBrancheController extends Controller
 {
@@ -21,16 +19,24 @@ class LoadModalBrancheController extends Controller
         return view('dashboard.branches.modal.delete', compact('branch'));
     }
 
-
-    public function loadTrashedModalRestored($id)
+    public function loadModalEdit($id)
     {
         $branch = Branche::findOrFail($id);
-        return view('dashboard.branches.modal.trashed.restored', compact('branch'));
+
+        return view('dashboard.branches.modal.edit', compact('branch'));
+    }
+
+
+    //* Load Modal Restored  ForceDelete
+    public function loadTrashedModalRestored($id)
+    {
+        $branch = Branche::onlyTrashed()->findOrFail($id);
+        return view('dashboard.branches.trash.modal.restored', compact('branch'));
     }
 
     public function loadTrashedModalForceDelete($id)
     {
-        $branch = Branche::findOrFail($id);
-        return view('dashboard.branches.modal.trashed.forceDelete', compact('branch'));
+        $branch = Branche::onlyTrashed()->findOrFail($id);
+        return view('dashboard.branches.trash.modal.forceDelete', compact('branch'));
     }
 }

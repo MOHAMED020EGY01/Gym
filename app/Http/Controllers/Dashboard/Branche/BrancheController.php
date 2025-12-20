@@ -41,10 +41,21 @@ class BrancheController extends Controller
         return redirect()->back()->with('success', 'Branch created successfully!');
     }
 
+    public function update(Request $request, Branche $branche)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+        $branche->update([
+            'name' => $request->name,
+        ]);
+        return redirect()->back()->with('success', 'Branch updated successfully!');
+    }
+
+
     public function destroy(Branche $branche)
     {
         if($branche->Subscribers()->count() > 0 || $branche->employees()->count() > 0 || $branche->AttendanceRecords()->count() > 0){
-            Log::warning("Attempt to delete branch with subscribers. Branch ID: {$branche->id}");
             return redirect()->back()->with('error', 'Cannot delete branch with associated subscribers, employees, or attendance records.');
         }
         $branche->delete();

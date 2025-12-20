@@ -9,13 +9,12 @@
 <div class="container-fluid">
     <div class="row" style="justify-content: space-between;">
         <div class="col-12">
-            <a class="btn btn-primary" href="{{ route('employee.trashed') }}">trashed</a>
             {{------------ Toolbar ---------------}}
             <x-searchTool.toolbar
                 filter="true"
                 print="true"
                 add="true"
-                id="btnAddEmployee" 
+                id="btnAddEmployee"
                 title="{{ __('tableEmployee/employee.ADD_EMPLOYEE') }}"/>
             {{------------ Search Tool ---------------}}
             <form id="search-form" class="search-tool-hide rtl" action="{{ URL::current() }}" method="GET" class="row gy-3">

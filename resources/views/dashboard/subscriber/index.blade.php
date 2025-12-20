@@ -11,7 +11,6 @@
     <div @class(['container-fuild'])>
         <div @class(['row'])>
             <div @class(['col-12'])>
-                <a class="btn btn-primary" href="{{ route('subscriber.trashed') }}">trashed</a>
                 {{------------ Toolbar ---------------}}
                 <x-searchTool.toolbar filter="true" print="true" add="true" id="btnAddSubscriber"
                     title="{{ __('subscribers/subscriber.ADD_SUBSCRIBER') }}" data-branche="{{ $branche->id }}" />
@@ -42,8 +41,6 @@
         </div>
     </div>
 
-
-    <x-spinner />
 
     <div id="modal-container"></div>
 

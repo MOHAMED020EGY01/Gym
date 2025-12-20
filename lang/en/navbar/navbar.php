@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 return [
 "HOME"=> "Home",
@@ -15,4 +15,5 @@ return [
 "DARK_MODE"=> "Dark Mode",
 "BACK_TO_WEBSITE"=> "Back to Website",
 "PAY_ROLLS"=> "Payrolls",
+"TRASHED"=> "Trashed",
 ];

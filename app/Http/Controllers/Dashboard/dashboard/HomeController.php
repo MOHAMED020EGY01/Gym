@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dashboard\dashboard;
 use App\Http\Controllers\Chart\ChartController;
 use App\Http\Controllers\Controller;
 use App\Models\Branche;
+use App\Models\Employee;
+use App\Models\StandardSubscription;
 use App\Models\Subscriber;
 use Illuminate\Http\Request;
 
@@ -21,13 +23,16 @@ class HomeController extends Controller
             'Totalbranches' => $Totalbranches,
         ]);
     }
-    public function getTimeSubscribers(string $time = "All_time"){
-        if($time == "All_time"){
-           $data = (new ChartController())->getMonthlySubscribers();
-           return $data;
+        public function trashed(){
+            $TotalSubscriber = Subscriber::onlyTrashed()->count();
+            $TotalEmployee = Employee::onlyTrashed()->count();
+            $TotalBranches = Branche::onlyTrashed()->count();
+            $TotalStandardSubscription = StandardSubscription::onlyTrashed()->count();
+            return view('dashboard.Trashed',[
+                'TotalSubscriber' => $TotalSubscriber,
+                'TotalEmployee' => $TotalEmployee,
+                'TotalBranches' => $TotalBranches,
+                'TotalStandardSubscription' => $TotalStandardSubscription,
+            ]);
         }
-        if($time == "Month"){
-            
-        }
-    }
 }

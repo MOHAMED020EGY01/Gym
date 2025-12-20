@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/dashboard/branches', [BrancheController::class, 'index'])->name('branches');
 Route::post('/dashboard/branches/store',[BrancheController::class,'store'])->name('branches.store');
 Route::delete('/dashboard/branches/{branche}', [BrancheController::class, 'destroy'])->name('branches.destroy');
+Route::put('/dashboard/branches/{branche}', [BrancheController::class, 'update'])->name('branches.update');
 
 //* Load Modal Create  Delete
 Route::get('/dashboard/modal/branches/create', [LoadModalBrancheController::class, 'loadModalCreate'])->name('branches.modal.create');
 Route::get('/dashboard/modal/branches/delete/{id}', [LoadModalBrancheController::class, 'loadModalDelete'])->name('branches.modal.delete');
+Route::get('/dashboard/modal/branches/edit/{id}', [LoadModalBrancheController::class, 'loadModalEdit'])->name('branches.modal.edit');
 
 //* Trashed Branches
 Route::get('/dashboard/branches/trashed',[TrashedBrancheController::class,'index'])->name('branches.trashed');

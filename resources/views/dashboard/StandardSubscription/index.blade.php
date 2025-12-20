@@ -15,7 +15,6 @@
                         <button id="openStandardSubscriptionCreate" type="button" class="btn btn-success mb-2">
                             <i class="fas fa-plus"></i>
                         </button>
-                        <a href="{{ route('StandardSubscription.trashed') }}" class="btn btn-primary"> trashed </a>
                     </div>
                     <div class="card-body px-0 pt-0 pb-2">
                         {{-- Disktop View --}}
@@ -36,7 +35,7 @@
 
 
     <div id="modal-container"></div>
-    
+
 
     <!-- =================== script add Number with days month  ============================ -->
 

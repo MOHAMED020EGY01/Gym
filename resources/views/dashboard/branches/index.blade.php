@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="{{ asset(path: 'css/Model/style.css') }}">
 @endsection
 
+<x-alert/>
+
 <div class="container-fluid rtl">
     <div class="d-flex flex-wrap gap-4 justify-content-start">
         <div style="flex: 1 1 220px; max-width: 240px;" class="">
@@ -26,7 +28,6 @@
                 <div data-id="{{ $branche->id }}" class="card-branche" style="flex: 1 1 220px; max-width: 240px;">
                     <div class="card h-100 shadow-sm">
                         <a href="{{ route('subscriber.index', $branche->id) }}" style="text-decoration: none;">
-                            <!-- أضف رابط هنا -->
                             <div class="card-body d-flex flex-column justify-content-between p-4">
                                 <h5 class="card-title mb-2">
                                     <span class="text-dark">
@@ -64,13 +65,11 @@
     class="bg-white border rounded-3 shadow-lg">
     <div class="d-flex flex-column gap-2">
 
-        <button class="edit-form-Employee" type="button" modal="true" data-id=""
-            style="outline: none; background: transparent; border: none;">
+        <button class="btn edit-form-Branche" type="button" data-id="">
             <i class="fas fa-edit text-primary"></i>
         </button>
 
-        <button class="delete-form-Branche" type="button" modal="true" data-id=""
-            style="outline: none; background: transparent; border: none;">
+        <button class="btn delete-form-Branche" type="button" modal="true" data-id="">
             <i class="fas fa-trash-alt text-danger"></i>
         </button>
     </div>
@@ -85,10 +84,8 @@
         const cards = document.getElementsByClassName('card-branche');
         const menu = document.getElementById('menu');
 
-        // تحويل HTMLCollection إلى Array
         Array.from(cards).forEach(card => {
 
-            // كليك يمين على الكارد
             card.addEventListener('contextmenu', function(e) {
                 e.preventDefault();
 
@@ -96,7 +93,6 @@
                 menu.style.top = e.pageY + 'px';
                 menu.style.display = 'block';
 
-                // لو محتاج بيانات الكارد
                 console.log(this.dataset.id);
                 menu.children[0].children[0].dataset.id = this.dataset.id;
                 menu.children[0].children[1].dataset.id = this.dataset.id;
@@ -104,7 +100,6 @@
 
         });
 
-        // إخفاء القائمة عند أي كليك
         document.addEventListener('click', function() {
             menu.style.display = 'none';
         });
@@ -158,14 +153,42 @@
                 });
         }
 
+
+        function loadBrancheModalEdit(id) {
+            console.log("Sending request...");
+            $("#modal-container").html("");
+            $("#spinner-overlay").removeClass("d-none");
+
+            $.get(`/dashboard/modal/branches/edit/${id}`, function(html) {
+                    $("#modal-container").html(html);
+                    const modal = new bootstrap.Modal(
+                        document.getElementById("editBranchModal")
+                    );
+                    modal.show();
+                })
+                .fail(function(xhr, status, error) {
+                    console.error("Error loading modal:", error);
+                    console.error("XHR:", xhr);
+                    console.error("Status:", status);
+                })
+                .always(function() {
+                    console.log("Request completed.");
+                    $("#spinner-overlay").addClass("d-none");
+                });
+        }
+
         $(document).on("click", "#btnAddBranch", function() {
             loadBrancheModalCreate();
         });
 
         $(document).on("click", ".delete-form-Branche", function() {
             const id = this.dataset.id;
-            console.log("ID =>", id)
             loadBrancheModalDelete(id);
+        });
+
+        $(document).on("click", ".edit-form-Branche", function() {
+            const id = this.dataset.id;
+            loadBrancheModalEdit(id);
         });
     </script>
 @endsection

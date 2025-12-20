@@ -24,7 +24,7 @@
                                 required
                                 minlength="3"
                                 maxlength="100"
-                                pattern="^[A-Za-z\s]{3,100}$"
+                                pattern="^[A-Za-z\u0600-\u06FF\s]{3,100}$"
                                 class="form-control" />
                             <span id="error-name" class="invalid-feedback"></span>
                         </div>

@@ -10,8 +10,8 @@ class TrashedBrancheController extends Controller
 {
     public function index()
     {
-        $branches = Branche::onlyTrashed()->get();
-        return view('dashboard.branches.trashed.index', compact('branches'));
+        $branches = Branche::onlyTrashed()->paginate(10);
+        return view('dashboard.branches.trash.index', compact('branches'));
     }
 
     public function restored($id)
