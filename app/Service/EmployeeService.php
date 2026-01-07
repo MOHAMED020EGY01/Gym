@@ -2,120 +2,210 @@
 
 namespace App\Service;
 
-use App\Repositories\EmployeeRepository;
-use Illuminate\Support\Facades\Validator;
 use App\Actions\File\Fileload;
+use App\DTOs\EmployeeData;
+use App\Models\Employee;
+use App\Repositories\EmployeeRepository;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class EmployeeService
 {
-    private function getValidationRules($employee = null, $password = "nullable")
+    private $perPage = 15;
+
+    public function __construct(
+        protected EmployeeRepository $employeeRepository,
+        protected Fileload $fileload
+    ) {
+    }
+
+    /**
+     * Summary of getEmployeesForDashboard
+     * @param array $filters
+     * @return array{branches: \Illuminate\Support\Collection, employees: \Illuminate\Contracts\Pagination\LengthAwarePaginator, total: int, typeSalaries: array}
+     */
+    public function getEmployeesForDashboard(array $filters): array
     {
         return [
-            'name' => 'sometimes|string|min:3|max:100',
-            'phone' => 'sometimes|string|max:15|unique:employees,phone,' . ($employee?->id ?? 'NULL'),
-            'password' => ($password ?: 'nullable') . '|string|max:15|confirmed',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'branche_id' => 'sometimes|exists:branches,id',
-            'type_salary' => 'sometimes|in:daily,weekly,monthly',
-            'amount_due' => 'sometimes|numeric|max:99999',
+            'employees' => $this->employeeRepository->getPaginatedFiltered($filters, $this->perPage),
+            'total' => $this->employeeRepository->getCount(),
+            'branches' => $this->employeeRepository->getBranchList(),
+            'typeSalaries' => $this->employeeRepository->getTypeSalaries(),
+        ];
+    }
+    public function getEmployeesForTreashed(array $filters): array
+    {
+        return [
+            'employees' => $this->employeeRepository->getPaginatedFilteredTrashed($filters, $this->perPage),
+            'total' => $this->employeeRepository->getCountTrashed(),
         ];
     }
 
-    private $employeeRepository;
-    private $fileload;
-    /**
-     * Summary of __construct
-     * @param \App\Repositories\EmployeeRepository $employeeRepository
-     * @param \App\Actions\File\Fileload $fileload
-     */
-    public function __construct(EmployeeRepository $employeeRepository, Fileload $fileload)
-    {
-        $this->employeeRepository = $employeeRepository;
-        $this->fileload = $fileload;
-    }
-
-    public function index() {}
 
     /**
-     * Summary of store
-     * @param mixed $request
-     * @return \Illuminate\Http\JsonResponse
+     * Summary of createEmployee
+     * @param EmployeeData $data
+     * @return array
      */
-    public function store($request)
+    public function createEmployee(EmployeeData $data): array
     {
-        $validator = Validator::make($request->all(), $this->getValidationRules(null, "required"));
+         DB::transaction(function () use ($data) {
+            $imagePath = null;
+            if ($data->image) {
+                $imageNew = $this->fileload->uploadSingle($data->image, ['folder' => 'employee']);
+                if ($imageNew['status']) {
+                    $imagePath = $imageNew['data'];
+                } else {
+                    return [
+                        'status' => $imageNew['status'],
+                        'message' => $imageNew['message'],
+                    ];
+                }
+            }
 
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 422,
-                'errors' => $validator->errors()->messages(),
+            $employee = $this->employeeRepository->create([
+                'name' => $data->name,
+                'phone' => $data->phone,
+                'password' => Hash::make($data->password),
+                'branche_id' => $data->branche_id ?? null,
+                'type_salary' => $data->type_salary,
+                'amount_due' => $data->amount_due ?? 0,
+                'image' => $imagePath,
             ]);
-        }
-        $imageStore = null;
-        if($request->hasFile('image')) {
-            $imageStore = $this->fileload->loadSingle($request, 'image', [
-                'prefix' => 'employee_',
-                'folder' => 'employee',
-                'allowed_types' => ['jpg', 'jpeg', 'png', 'gif', 'svg'],
-                'max_size' => 2048,
-            ]);
-        }
 
-        $this->employeeRepository->store($request->all(), $imageStore);
-
-        return response()->json([
-            'status' => 201,
-            'message' => 'Employee created successfully',
-        ]);
+            if($employee){
+                return $this->message('Employee created successfully',true);
+            }
+        });
+        return $this->message('Employee not created',false);
     }
 
     /**
-     * Summary of update
-     * @param mixed $request
-     * @param mixed $employee
-     * @return \Illuminate\Http\JsonResponse
+     * Summary of updateEmployee
+     * @param Employee $employee
+     * @param EmployeeData $data
+     * @return array
      */
-    public function update($request, $employee)
+    public function updateEmployee(Employee $employee, EmployeeData $data): array
     {
-        $validator = Validator::make($request->all(), $this->getValidationRules($employee, "nullable"));
-        if ($validator->fails()) {
-            return response()->json([
-                'status' => 422,
-                'errors' => $validator->errors()->messages(),
-            ]);
-        }
+        DB::transaction(function () use ($employee, $data) {
+            $updateData = [
+                'name' => $data->name,
+                'phone' => $data->phone,
+                'branche_id' => $data->branche_id ?? null,
+                'type_salary' => $data->type_salary,
+                'amount_due' => $data->amount_due,
+            ];
 
-        $imageStore = null;
-        if ($request->hasFile('image')) {
-            $imageStore = $this->fileload->loadSingle($request, 'image', [
-                'prefix' => 'employee_',
-                'folder' => 'employee',
-                'allowed_types' => ['jpg', 'jpeg', 'png', 'gif', 'svg'],
-                'max_size' => 2048,
-            ]);
-        }
+            if ($data->password) {
+                $updateData['password'] = Hash::make($data->password);
+            }
 
-        $this->employeeRepository->update($employee->id, $request->all(), $imageStore);
+            $oldImage = $employee->image;
+            $newImage['status'] = false;
+            if ($data->image) {
+                $newImage = $this->updateImage($data->image);
+                if ($newImage['status']) {
+                    $updateData['image'] = $newImage['data'];
+                }
+            }
 
-        return response()->json([
-            'status' => 201,
-            'message' => 'Employee updated successfully',
-            "location" => route('employee.index'),
-        ]);
+            $result = $this->employeeRepository->update($employee, $updateData);
+
+            if ($result) {
+                if ($newImage['status']) {
+                    $this->deleteImage($oldImage);
+                }
+                return $this->message('Employee updated successfully',true);
+            }
+        });
+        return $this->message('Employee not updated ',false);
     }
 
     /**
-     * Summary of delete
-     * @param mixed $employee
-     * @return \Illuminate\Http\JsonResponse
+     * Summary of deleteEmployee
+     * @param Employee $employee
+     * @return array
      */
-    public function delete($employee)
+    public function deleteEmployee(Employee $employee): array
     {
-        $this->employeeRepository->delete($employee->id);
-        return response()->json([
-            'status' => 202,
-            'message' => 'Employee deleted successfully',
-            "location" => route('employee.index'),
-        ]);
+        DB::transaction(function () use ($employee) {
+            $result = $this->employeeRepository->delete($employee);
+            if ($result) {
+                return $this->message('Employee deleted successfully',true);
+            }
+        });
+        return $this->message('Employee not deleted',false);
+    }
+    /**
+     * Summary of restored
+     * @param int $id
+     * @return array
+     */
+    public function restored(int $id): array
+    {
+        DB::transaction(function () use ($id) {
+            $employee = $this->employeeRepository->findTrashedById($id);
+            if (!$employee) {
+                return $this->message('Employee not found',false);
+            }
+            $result = $this->employeeRepository->restore($employee);
+            if ($result) {
+                $employee->restored_at = now();
+                $employee->save();
+                return $this->message('Employee restored successfully',true);
+            }
+        });
+        return $this->message('Employee not restored',false);
+    }
+
+    /**
+     * Summary of ForceDeleteEmployee
+     * @param int $id
+     * @return array
+     */
+    public function ForceDeleteEmployee(int $id): array
+    {
+        DB::transaction(function () use ($id) {
+            $employee = $this->employeeRepository->findTrashedById($id);
+            if (!$employee) {
+                return $this->message('Employee not found',false);
+            }
+            $oldImage = $employee->image;
+            $result = $this->employeeRepository->forceDelete($employee);
+
+            if ($result) {
+                $this->deleteImage($oldImage);
+                return $this->message('Employee force delete successfully', true);
+            }
+        });
+        return $this->message('Employee not force deleted', false);
+    }
+
+    //****************** Helper Functions ****************** *//
+    private function deleteImage(?string $path): void
+    {
+        if ($path && file_exists(public_path($path))) {
+            unlink(public_path($path));
+        }
+    }
+
+    private function updateImage(UploadedFile $data): array
+    {
+        $imageNew = $this->fileload->uploadSingle($data, ['folder' => 'employee']);
+        if ($imageNew['status']) {
+            return $this->message($imageNew['message'], true);
+        }
+        return $this->message($imageNew['message'], false);
+    }
+
+    public function message(string $message, bool $type = false): array
+    {
+        return [
+            'status' => $type,
+            'message' => $message,
+        ];
     }
 }

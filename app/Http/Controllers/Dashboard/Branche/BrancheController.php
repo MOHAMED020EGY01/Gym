@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Branche;
 use App\Models\Employee;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class BrancheController extends Controller
 {
@@ -55,8 +54,14 @@ class BrancheController extends Controller
 
     public function destroy(Branche $branche)
     {
-        if($branche->Subscribers()->count() > 0 || $branche->employees()->count() > 0 || $branche->AttendanceRecords()->count() > 0){
-            return redirect()->back()->with('error', 'Cannot delete branch with associated subscribers, employees, or attendance records.');
+        if($branche->Subscribers()->count() > 0 ){
+            return redirect()->back()->with('error', 'Cannot delete branch with associated subscribers.');
+        }
+        if($branche->employees()->count() > 0 ){
+            return redirect()->back()->with('error', 'Cannot delete branch with associated employees.');
+        }
+        if($branche->AttendanceRecords()->count() > 0){
+            return redirect()->back()->with('error', 'Cannot delete branch with associated attendance records.');
         }
         $branche->delete();
         return redirect()->back()->with('success', 'Branch deleted successfully!');

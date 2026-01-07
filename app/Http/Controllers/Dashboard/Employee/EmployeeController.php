@@ -2,75 +2,68 @@
 
 namespace App\Http\Controllers\Dashboard\Employee;
 
+use App\DTOs\EmployeeData;
 use App\Http\Controllers\Controller;
-use App\Models\Branche;
+use App\Http\Requests\Employee\StoreEmployeeRequest;
+use App\Http\Requests\Employee\UpdateEmployeeRequest;
 use App\Models\Employee;
 use App\Service\EmployeeService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
+    public function __construct(
+        protected EmployeeService $employeeService
+    ) {}
 
-    private $employeeService;
-    public $branches;
-    public $type_salaries;
-    public function __construct(EmployeeService $employeeService)
+    public function index(Request $request)
     {
-        $this->employeeService = $employeeService;
-        $this->branches = Branche::pluck('name', 'id');
-        $this->type_salaries = Employee::TYPE_SALRY;
-    }
-    /**
-     * Display All Employee in the Page View dashboard.employee.index
-     */
-    public function index()
-    {
-        $TotalEmployee = Employee::count();
-        $employeesQuery = Employee::filter(request()->only(['SearchByName', 'SearchByPhone', 'SearchByBranch']));
-
-        $employees = $employeesQuery->with('branche')->orderBy('created_at', 'desc')->paginate(7);
+        // Controller delegates retrieval to Service too
+        $data = $this->employeeService->getEmployeesForDashboard($request->all());
         return view('dashboard.employee.index', [
-            'employees' => $employees,
-            'TotalEmployee' => $TotalEmployee,
-            'branches' => $this->branches,
-            'type_salaries' => $this->type_salaries,
+            'employees' => $data['employees'],
+            'total' => $data['total'],
+            'branches' => $data['branches'],
+            'typeSalaries' => $data['typeSalaries'],
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
+    public function store(StoreEmployeeRequest $request): JsonResponse
     {
-        if ($request->ajax()) {
-            return $this->employeeService->store($request);
-        }
+        $this->employeeService->createEmployee(
+            EmployeeData::fromRequest($request)
+        );
 
-        return redirect()->route('employee.index');
+        return response()->json([
+            'status' => 200,
+            'message' => 'Employee created successfully',
+            'location' => route('employee.index'),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Employee $employee)
+    public function update(UpdateEmployeeRequest $request, Employee $employee): JsonResponse
     {
-        if ($request->ajax()) {
-            return $this->employeeService->update($request, $employee);
-        }
+        $this->employeeService->updateEmployee(
+            $employee,
+            EmployeeData::fromRequest($request)
+        );
+
+        return response()->json([
+            'status' => 200,
+            'message' => 'Employee updated successfully',
+            'location' => route('employee.index'),
+        ]);
     }
 
-    /**
-     * Summary of destroy
-     * @param \Illuminate\Http\Request $request
-     * @param \App\Models\Employee $employee
-     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
-     */
-    public function destroy(Request $request, Employee $employee)
+    public function destroy(Employee $employee): JsonResponse
     {
-        if ($request->ajax()) {
-            return $this->employeeService->delete($employee);
-        }
-        return redirect()->route('employee.index');
-    }
+        $this->employeeService->deleteEmployee($employee);
 
+        return response()->json([
+            'status' => 200,
+            'message' => 'Employee deleted successfully',
+            'location' => route('employee.index'),
+        ]);
+    }
 }

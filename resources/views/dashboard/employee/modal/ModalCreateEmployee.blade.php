@@ -104,7 +104,7 @@
                             <label for="type_salary" class="form-label">
                                 <i class="fas fa-money-bill-wave me-1"></i> {{ __('tableEmployee/employee.TYPE_SALARY') }}
                             </label>
-                            <x-foromAjax.select id="type_salary" name="type_salary" :options="$type_salaries" class="form-select" required />
+                            <x-foromAjax.select id="type_salary" name="type_salary" :options="$typeSalaries" class="form-select" required />
                             <span id="error-type_salary" class="invalid-feedback"></span>
                         </div>
 

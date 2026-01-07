@@ -21,7 +21,7 @@
     {{ $autofocus }}
     class="form-control">
     @if($default)
-        <option disabled value="" selected>{{ $placeholder }}</option>
+        <option value="" selected>{{ $placeholder }}</option>
     @endif
 
     @foreach ($options as $keys => $values)

@@ -4,10 +4,14 @@ namespace App\Http\Controllers\dashboard\Employee;
 
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
+use App\Service\EmployeeService;
 use Illuminate\Http\Request;
 
 class TrashedEmployeeController extends Controller
 {
+    public function __construct(
+        protected EmployeeService $employeeService
+    ){}
     public function trashed()
     {
         $employee = Employee::onlyTrashed()->paginate(7);
@@ -19,10 +23,7 @@ class TrashedEmployeeController extends Controller
     }
     public function restored($id)
     {
-        $employee = Employee::onlyTrashed()->findOrFail($id);
-        $employee->restored_at = now();
-        $employee->save();
-        $employee->restore();
+        $this->employeeService->restored($id);
         return redirect()->route('employee.trashed');
     }
     public function forceDelete($id)

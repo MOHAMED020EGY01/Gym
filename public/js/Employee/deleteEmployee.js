@@ -16,9 +16,8 @@ $(document).ready(function () {
             success: function (response) {
                 console.log(response);
                 FormDeleteEmployeeModel.trigger("reset");
-                if (response.status == 202) {
-                    location.href = response.location;
-                }
+                location.href = response.location;
+
             },
             error: function (response) {
                 console.log(response);

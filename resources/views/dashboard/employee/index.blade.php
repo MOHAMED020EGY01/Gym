@@ -1,6 +1,6 @@
 @extends('dashboard.layouts.app')
 @section('content')
-@section('title', __('title/title.EMPLOYEE'). " " . "($TotalEmployee)")
+@section('title', __('title/title.EMPLOYEE'). " " . "($total)")
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">

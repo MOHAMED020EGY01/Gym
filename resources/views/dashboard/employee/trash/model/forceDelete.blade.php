@@ -10,7 +10,7 @@
             <div class="modal-body text-center p-4">
                 <h4 class="fw-bold mb-3">{{ __('tableEmployee/employee.DELETE_EMPLOYEE_CONFIRM') }}</h4>
                 <i class="fa fa-exclamation-triangle text-warning fa-2x mb-3" aria-hidden="true"></i> <!-- أيقونة Font Awesome -->
-                <form id="FormDeleteEmployeeModel" data-csrf="{{ csrf_token() }}" action="{{ route('',$id) }}" method="POST">
+                <form id="FormDeleteEmployeeModel" data-csrf="{{ csrf_token() }}" action="{{ route('employee.modal.forceDelete',$id) }}" method="POST">
                     @csrf
                     @method('DELETE')
                     <div class="d-flex justify-content-center gap-3 mt-3">

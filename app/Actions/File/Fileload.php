@@ -6,12 +6,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Exception;
+use Illuminate\Http\UploadedFile;
+
 class Fileload
 {
     /**
      * Summary of loadSingle
-     * @param \Illuminate\Http\Request $request
-     * @param string $field
+     * @param \Illuminate\Http\UploadedFile $file
      * @param array $options [
      *       'prefix' => '', 
      *       'folder' => 'files',
@@ -19,46 +20,61 @@ class Fileload
      *       'max_size' => 2048 // in KB
      * ]
      * @throws \Exception
-     * @return string
+     * @return [
+     *      'status' => bool,
+     *      'message' => string,
+     *      'path' => string
+     * ]
      */
-    public function loadSingle(Request $request, string $field, array $options = [])
+    public function uploadSingle(UploadedFile $file, array $options = [])
     {
         $prefix = $options['prefix'] ?? '';
         $folder = $options['folder'] ?? 'files';
-        $allowedTypes = $options['allowed_types'] ?? ['jpg','jpeg','png','pdf'];
+        $allowedTypes = $options['allowed_types'] ?? ['image/jpeg','image/png','application/pdf'];
         $maxSize = $options['max_size'] ?? 2048;
 
-        if (!$request->hasFile($field)) {
-            throw new Exception("No file uploaded for field: $field");
-        }
-
-        $file = $request->file($field);
-
-        $extension = strtolower($file->getClientOriginalExtension());
-
         // Check file type
-        if (!in_array($extension, $allowedTypes)) {
-            throw new Exception("File type '$extension' not allowed.");
+        if (!in_array($file->getMimeType(), $allowedTypes)) {
+            return [
+                'status' => false,
+                'data' => $file->getMimeType(),
+                'message' => 'File type not allowed',
+            ];
         }
 
         // Check file size
         if ($file->getSize() / 1024 > $maxSize) {
-            throw new Exception("File exceeds maximum size of {$maxSize} KB.");
+            return [
+                'status' => false,
+                'data' => $file->getSize() / 1024,
+                'message' => 'File exceeds maximum size of ' . $maxSize . ' KB.',
+            ];
         }
 
         // Create unique filename
-        $filename = $prefix . now()->format('Y-m-d_H-i-s') . '_' . Str::random(8) . '.' . $extension;
+        $filename = $prefix . now()->format('Y-m-d_H-i-s') . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
 
         // Save file
-        $path = $file->storeAs($folder, $filename, 'public');
+        try {
+            $path = $file->storeAs($folder, $filename, 'public');
+        } catch (Exception $e) {
+            return [
+                'status' => false,
+                'data' => $e->getMessage(),
+                'message' => 'Failed to upload file: ' . $e->getMessage(),
+            ];
+        }
 
-        return Storage::url($path);
+        return [
+            'status' => true,
+            'data' => Storage::url($path),
+            'message' => 'File uploaded successfully',
+        ];
     }
 
     /**
      * Summary of loadMultiple
-     * @param \Illuminate\Http\Request $request
-     * @param string $field
+     * @param array $files
      * @param array $options [
      *      'prefix' => '', 
      *      'folder' => 'files',
@@ -68,18 +84,17 @@ class Fileload
      * @throws \Exception
      * @return array
      */
-    public function loadMultiple(Request $request, string $field, array $options = [])
+    public function loadMultiple(array $files, array $options = [])
     {
         $prefix = $options['prefix'] ?? '';
         $folder = $options['folder'] ?? 'files';
         $allowedTypes = $options['allowed_types'] ?? ['jpg','jpeg','png','pdf'];
         $maxSize = $options['max_size'] ?? 2048;
 
-        if (!$request->hasFile($field)) {
-            throw new Exception("No files uploaded for field: $field");
+        if (empty($files)) {
+            throw new Exception("No files uploaded");
         }
 
-        $files = $request->file($field);
         $files = is_array($files) ? $files : [$files];
 
         $uploadedFiles = [];

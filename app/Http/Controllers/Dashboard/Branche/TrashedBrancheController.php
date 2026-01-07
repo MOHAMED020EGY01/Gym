@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Dashboard\Branche;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branche;
-use Illuminate\Http\Request;
 
 class TrashedBrancheController extends Controller
 {
@@ -16,14 +15,23 @@ class TrashedBrancheController extends Controller
 
     public function restored($id)
     {
-        $branch = Branche::onlyTrashed()->findOrFail($id);
-        $branch->restore();
+        $branche = Branche::onlyTrashed()->findOrFail($id);
+        $branche->restore();
         return redirect()->back()->with('success', 'Branch restored successfully!');
     }
     public function forceDelete($id)
     {
-        $branch = Branche::onlyTrashed()->findOrFail($id);
-        $branch->forceDelete();
+        $branche = Branche::onlyTrashed()->findOrFail($id);
+        if ($branche->Subscribers()->count() > 0) {
+            return redirect()->back()->with('error', 'Cannot delete branch with associated subscribers.');
+        }
+        if ($branche->employees()->count() > 0) {
+            return redirect()->back()->with('error', 'Cannot delete branch with associated employees.');
+        }
+        if ($branche->AttendanceRecords()->count() > 0) {
+            return redirect()->back()->with('error', 'Cannot delete branch with associated attendance records.');
+        }
+        $branche->forceDelete();
         return redirect()->back()->with('success', 'Branch permanently deleted successfully!');
     }
 }

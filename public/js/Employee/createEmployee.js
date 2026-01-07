@@ -49,11 +49,12 @@ $(document).ready(function () {
             },
             success: function (response) {
                 console.log("Success:", response);
-                if (response.status == 201) {
+                if (response.status == 200) {
                     // * Success
                     FormEmployeeModel.trigger("reset");
                     $("#createEmployeeModal").modal("hide");
-                    location.reload();
+                    location.href = response.location;
+                    console.log(location.href);
                 }
                 //* Validation Error
                 else if (response.status == 422) {

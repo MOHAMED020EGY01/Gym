@@ -34,10 +34,11 @@ $(document).ready(function () {
             },
             //* Success Request
             success: function (response) {
-                if (response.status === 201) {
-                    FormEmployeeModelEdit.trigger("reset");
+                if (response.status === 200) {
                     $("#editEmployeeModal").modal("hide");
+                    FormEmployeeModelEdit.trigger("reset");
                     window.location.href = response.location;
+                    console.log(indow.location.href);
                 } 
                 //* Error Validation
                 else if (response.status === 422) {

@@ -32,7 +32,7 @@
                         {{ $employee->type_salary }}
                     </td>
                     <td>
-                        {{ $employee->branche->name }}
+                       {{ $employee?->branche?->name ?? 'No Branch' }}
                     </td>
                     <td>
                         {{ $employee->amount_due }}

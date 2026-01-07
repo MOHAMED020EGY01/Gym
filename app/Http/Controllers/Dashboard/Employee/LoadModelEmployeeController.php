@@ -16,7 +16,7 @@ class LoadModelEmployeeController extends Controller
     {
 
         $this->branches = Branche::pluck('name', 'id');
-        $this->type_salaries = Employee::TYPE_SALRY;
+        $this->type_salaries = Employee::TYPE_SALARY;
     }
 
         //************** Function Load Modal ************//
@@ -25,7 +25,7 @@ class LoadModelEmployeeController extends Controller
     {
         return view('dashboard.employee.modal.ModalCreateEmployee', [
             'branches' => $this->branches,
-            'type_salaries' => $this->type_salaries,
+            'typeSalaries' => $this->type_salaries,
         ]);
     }
 
@@ -34,7 +34,7 @@ class LoadModelEmployeeController extends Controller
         return view('dashboard.employee.modal.ModalEditEmployee', [
             'employee' => $employee,
             'branches' => $this->branches,
-            'type_salaries' => $this->type_salaries,
+            'typeSalaries' => $this->type_salaries,
         ]);
     }
 

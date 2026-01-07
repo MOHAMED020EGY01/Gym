@@ -21,7 +21,7 @@
                     @endif
                 </p>
                 <p><strong>{{ __('tableEmployee/employee.TYPE_SALARY') }}:</strong> {{ $employee->type_salary }}</p>
-                <p><strong>{{ __('tableEmployee/employee.BRANCHES') }}:</strong> {{ $employee->branche->name }}</p>
+                <p><strong>{{ __('tableEmployee/employee.BRANCHES') }}:</strong> {{ $employee?->branche?->name ?? 'No Branch' }}</p>
                 <p><strong>{{ __('tableEmployee/employee.Amount_due') }}:</strong> {{ $employee->amount_due }}</p>
                 <div class="d-flex justify-content-end">
                     <button class="restored-form-Employee" type="button" modal="true" data-id="{{ $employee->id }}"

@@ -2,92 +2,140 @@
 
 namespace App\Repositories;
 
+use App\Models\Branche;
 use App\Models\Employee;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class EmployeeRepository
 {
-    public $employee;
+    const CACHE_COUNT = 'system.employee.count';
+    const CACHE_COUNT_TRASHED = 'system.employee.count.trashed';
+    const CACHE_PAGINATED_KEYS = 'system.employee.paginated.keys';
+    const CACHE_BRANCH_LIST = 'system.branches.list';
+    public function getPaginatedFiltered(array $filters, int $perPage = 15): LengthAwarePaginator
+    {
+        $key = 'system.employee.paginated.' . md5(json_encode($filters));
 
-    /**
-     * Summary of __construct
-     * @param \App\Models\Employee $employee
-     */
-    public function __construct(Employee $employee)
-    {
-        $this->employee = $employee;
-    }
-    /**
-     * @return \Illuminate\Database\Eloquent\Collection
-     */
-    public function getAll()
-    {
-        return $this->employee->all();
-    }
+        $this->cacheStore($key,self::CACHE_PAGINATED_KEYS);
+        return Cache::rememberForever(
+            $key,
+            fn() => Employee::query()
+                ->with(['branche'])
+                ->filter($filters)
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage)
+        );
 
-    /**
-     * Summary of getOne
-     * @param mixed $id
-     * @return Employee|Employee[]|\Illuminate\Database\Eloquent\Collection|\Illuminate\Database\Eloquent\Model|null
-     */
-    public function getOne($id)
-    {
-        return $this->employee->findOrFail($id);
     }
-
-    /**
-     * Summary of store
-     * @param mixed $data
-     * @param mixed $image
-     * @return void
-     */
-    public function store($data, $image = null): void
+    public function getPaginatedFilteredTrashed(array $filters, int $perPage = 15)
     {
-        $data['password'] = Hash::make($data['password']);
-        if ($image) {
-            $data['image'] = $image;
-        }
-        $this->employee->create($data);
+        $key = 'system.employee.paginated.' . md5(json_encode($filters));
+
+        $this->cacheStore($key,self::CACHE_PAGINATED_KEYS);
+
+        return Cache::rememberForever(
+            $key,
+            fn() => Employee::onlyTrashed()
+            ->with(['branche'])
+            ->filter($filters)
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage)
+        );
     }
 
-    /**
-     * Summary of update
-     * @param mixed $id
-     * @param mixed $data
-     * @return void
-     */
-    public function update($id, $data, $image = null): void
+    public function create(array $data): Employee
     {
-        $employee = $this->getOne($id);
-        if ($image) {
-            if ($employee->image) {
-                unlink(public_path($employee->image));
-            }
-            $data['image'] = $image;
-        } else {
-            $data['image'] = $employee->image;
-        }
+        return Employee::create($data);
+    }
 
-        /**
-         * update data if change only
-         */
+    public function update(Employee $employee, array $data): bool
+    {
         $employee->fill($data);
         if ($employee->isDirty()) {
             $employee->save();
+            return true;
         }
+        return false;
+    }
+
+    public function delete(Employee $employee): bool
+    {
+        return $employee->delete();
+    }
+
+    public function getTypeSalaries(): array
+    {
+        return Employee::TYPE_SALARY;
+    }
+    public function getCount(): int
+    {
+        return $this->cacheHelper(
+            self::CACHE_COUNT,
+            fn() => Employee::count()
+        );
+    }
+
+    public function getCountTrashed()
+    {
+        return $this->cacheHelper(
+            self::CACHE_COUNT_TRASHED,
+            fn() => Employee::onlyTrashed()->count()
+        );
+    }
+
+    public function getBranchList(): Collection
+    {
+        return $this->cacheHelper(
+            self::CACHE_BRANCH_LIST,
+            fn() => Branche::pluck('name', 'id')
+        );
     }
 
     /**
-     * Summary of delete
-     * @param mixed $id
-     * @return void
+     * Summary of getEmployeeTrashed
+     * @return Collection|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
      */
-    public function delete($id)
+    public function getTrashedEmployees(): Collection
     {
-        $employee = $this->getOne($id);
-        if ($employee->image) {
-            unlink(public_path($employee->image));
+        return Employee::onlyTrashed()->get();
+    }
+
+    /**
+     * Summary of getEmployeeTrashedById
+     * @param int $id
+     * @return object|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|\Illuminate\Database\Query\Builder
+     */
+    public function findTrashedById(int $id): ?Employee
+    {
+        return Employee::onlyTrashed()->find($id);
+    }
+
+    public function forceDelete(Employee $employee): bool
+    {
+        return $employee->forceDelete();
+    }
+    public function restore(Employee $employee): bool
+    {
+        return $employee->restore();
+    }
+
+    //************************** Helper Functions ************************** */
+    private function cacheHelper($key, $callback)
+    {
+        $result = cache()->rememberForever(
+            $key,
+            $callback
+        );
+        return $result;
+    }
+    private function cacheStore($key,$nameKey)
+    {
+        $keys = Cache::get($nameKey, []);
+        if (!in_array($key, $keys)) {
+            $keys[] = $key;
+            Cache::forever( $nameKey, $keys);
         }
-        $employee->delete();
     }
 }

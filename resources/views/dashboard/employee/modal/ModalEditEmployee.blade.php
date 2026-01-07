@@ -56,6 +56,8 @@
                                 :options="$branches"
                                 class="form-select"
                                 value="{{ $employee->branche_id }}"
+                                default="true"
+                                placeholder="No BRANCH?"
                                 required/>
                             <span id="error-branche_id" class="invalid-feedback"></span>
                         </div>
@@ -68,7 +70,7 @@
                             <x-foromAjax.select
                                 id="type_salary"
                                 name="type_salary"
-                                :options="$type_salaries"
+                                :options="$typeSalaries"
                                 class="form-select"
                                 value="{{ $employee->type_salary }}"
                                 required/>

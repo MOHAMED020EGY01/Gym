@@ -18,7 +18,7 @@ class Employee extends User
      *
      * @var array<int, string>
      */
-    const TYPE_SALRY = [
+    const TYPE_SALARY = [
         'daily' => 'daily',
         'weekly' => 'weekly',
         'monthly' => 'monthly',

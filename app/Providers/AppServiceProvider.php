@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\Subscriber;
+use App\Observers\EmployeeObserver;
 use App\Observers\PayrollObserver;
 use App\Observers\SubscriberObserver;
 use Illuminate\Pagination\Paginator;
@@ -25,7 +27,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrap();
+        /*
+            Observers Register
+        */
         Subscriber::observe(SubscriberObserver::class);
         Payroll::observe(PayrollObserver::class);
+        Employee::observe(EmployeeObserver::class);
     }
 }
