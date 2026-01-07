@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\Branche;
 use App\Models\Employee;
 use App\Models\Payroll;
 use App\Models\Subscriber;
+use App\Observers\BrancheObserver;
 use App\Observers\EmployeeObserver;
 use App\Observers\PayrollObserver;
 use App\Observers\SubscriberObserver;
@@ -33,5 +35,6 @@ class AppServiceProvider extends ServiceProvider
         Subscriber::observe(SubscriberObserver::class);
         Payroll::observe(PayrollObserver::class);
         Employee::observe(EmployeeObserver::class);
+        Branche::observe(BrancheObserver::class);
     }
 }

@@ -95,7 +95,7 @@
                             <label for="branche_id" class="form-label">
                                 <i class="fas fa-building me-1"></i> {{ __('tableEmployee/employee.BRANCH') }}
                             </label>
-                            <x-foromAjax.select id="branche_id" name="branche_id" :options="$branches" class="form-select" required />
+                            <x-foromAjax.select id="branche_id" name="branche_id" :options="$branches" default="true" placeholder="No branches?" class="form-select" required />
                             <span id="error-branche_id" class="invalid-feedback"></span>
                         </div>
 
