@@ -14,12 +14,17 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 |
 */
 Route::redirect('/', '/dashboard');
+Route::post('/set-locale', function () {
+    session(['locale' => request('locale')]);
+    return back();
+})->name('set.locale');
 
 Route::group(
     [
-        'prefix' => LaravelLocalization::setLocale(),
-        'middleware' => [ 'localeSessionRedirect', 'localizationRedirect', 'localeViewPath' ]
-    ], function(){
-require __DIR__.'/PDF/pdf.php';
-require __DIR__.'/mainDashboard.php';
-});
+        'middleware' => ['auth']
+    ],
+    function () {
+        require __DIR__ . '/PDF/pdf.php';
+        require __DIR__ . '/mainDashboard.php';
+    }
+);

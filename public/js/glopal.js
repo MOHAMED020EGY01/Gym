@@ -1,19 +1,5 @@
 addEventListener("DOMContentLoaded", function () {
     "use strict";
-    //****** Language Switcher ******//
-
-    const categorySelect = document.getElementById("categorySelect");
-    window.categorySelect.addEventListener("change", function () {
-        var selectedLanguage = categorySelect.value;
-        var url = window.location.href;
-
-        url = url.replace(/\/(en|ar)\//, "/" + selectedLanguage + "/");
-
-        window.location.href = url;
-    });
-
-
-
     //****** Dark Mode Switcher ******//
     const toggleDarkMode = document.getElementById("toggleDarkMode");
     const html = document.documentElement;

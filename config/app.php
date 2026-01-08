@@ -199,6 +199,7 @@ return [
             My Service Providers
         */
         App\Providers\CacheServiceProvider::class,
+        App\Providers\FortifyServiceProvider::class,
     ],
 
     /*

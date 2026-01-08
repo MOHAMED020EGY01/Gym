@@ -84,9 +84,18 @@
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#settings">
+                    <a class="nav-link {{ request()->routeIs('setting') ? 'active' : '' }}"
+                        href="{{ route('setting') }}">
                         <i class="fas fa-cog me-2"></i> {{ __('navbar/navbar.SETTINGS') }}
                     </a>
+                </li>
+                <li class="nav-item">
+                    <form action="{{ route('logout') }}" method="post">
+                        @csrf
+                        <button type="submit" class="nav-link">
+                            <i class="fas fa-cog me-2"></i> Logout
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>
@@ -103,12 +112,11 @@
                     <div class="input-group">
                         <label class="input-group-text" for="categorySelect">{{ __('navbar/navbar.LANGUAGE') }}</label>
                         <select class="form-select" id="categorySelect">
-                            @foreach (LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
-                                <option value="{{ $localeCode }}"
-                                    {{ app()->getLocale() == $localeCode ? 'selected' : '' }}>
-                                    {{ $properties['native'] }}
-                                </option>
-                            @endforeach
+                            <form method="POST" action="{{ route('set.locale') }}">
+                                @csrf
+                                <button name="locale" value="ar">AR</button>
+                                <button name="locale" value="en">EN</button>
+                            </form>
                         </select>
                     </div>
                     <button class="btn btn-dark p-2 mx-2" id="toggleDarkMode">
@@ -127,6 +135,9 @@
                     </div>
                 </div>
             </div>
+            @if (!auth()->check())
+                @yield('check')
+            @endif
             @yield('content')
         </div>
     </div>
@@ -136,7 +147,6 @@
 
 
     <script>
-
         $(function() {
             $('body').on('click', 'a', function() {
                 const href = $(this).attr('href');
@@ -166,7 +176,6 @@
         sidebarElement.addEventListener('click', function() {
             sidebarElement.classList.remove('show');
         });
-
     </script>
     <!-- Custom Scripts -->
     @yield('scripts')

@@ -19,7 +19,7 @@ class StoreEmployeeRequest extends FormRequest
             'name'        => ['required', 'string', 'min:3', 'max:100'],
             'phone'       => ['required', 'string', 'max:15', 'unique:employees,phone'],
             'password'    => ['required', 'string', 'min:8', 'confirmed'],
-            'branche_id'  => ['required', 'exists:branches,id'],
+            'branche_id'  => ['nullable', 'exists:branches,id'],
             'type_salary' => ['required', Rule::in(Employee::TYPE_SALARY)],
             'amount_due'  => ['required', 'numeric', 'min:0', 'max:999999'],
             'image'       => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
