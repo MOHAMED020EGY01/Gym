@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Exception;
 use Illuminate\Http\UploadedFile;
+use RuntimeException;
 
 class Fileload
 {
@@ -30,97 +31,38 @@ class Fileload
     {
         $prefix = $options['prefix'] ?? '';
         $folder = $options['folder'] ?? 'files';
-        $allowedTypes = $options['allowed_types'] ?? ['image/jpeg','image/png','application/pdf'];
+        $allowedTypes = $options['allowed_types'] ?? ['image/jpeg', 'image/png', 'application/pdf'];
         $maxSize = $options['max_size'] ?? 2048;
 
-        // Check file type
-        if (!in_array($file->getMimeType(), $allowedTypes)) {
-            return [
-                'status' => false,
-                'data' => $file->getMimeType(),
-                'message' => 'File type not allowed',
-            ];
-        }
-
-        // Check file size
-        if ($file->getSize() / 1024 > $maxSize) {
-            return [
-                'status' => false,
-                'data' => $file->getSize() / 1024,
-                'message' => 'File exceeds maximum size of ' . $maxSize . ' KB.',
-            ];
-        }
-
-        // Create unique filename
-        $filename = $prefix . now()->format('Y-m-d_H-i-s') . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
-
-        // Save file
         try {
-            $path = $file->storeAs($folder, $filename, 'public');
-        } catch (Exception $e) {
-            return [
-                'status' => false,
-                'data' => $e->getMessage(),
-                'message' => 'Failed to upload file: ' . $e->getMessage(),
-            ];
-        }
+            // Check file type
+            if (!in_array($file->getMimeType(), $allowedTypes)) {
+                throw new \InvalidArgumentException("File type not allowed" . $file->getMimeType());
+            }
 
-        return [
-            'status' => true,
-            'data' => Storage::url($path),
-            'message' => 'File uploaded successfully',
-        ];
-    }
-
-    /**
-     * Summary of loadMultiple
-     * @param array $files
-     * @param array $options [
-     *      'prefix' => '', 
-     *      'folder' => 'files',
-     *      'allowed_types' => ['jpg','jpeg','png','pdf'],
-     *      'max_size' => 2048 // in KB
-     * ]
-     * @throws \Exception
-     * @return array
-     */
-    public function loadMultiple(array $files, array $options = [])
-    {
-        $prefix = $options['prefix'] ?? '';
-        $folder = $options['folder'] ?? 'files';
-        $allowedTypes = $options['allowed_types'] ?? ['jpg','jpeg','png','pdf'];
-        $maxSize = $options['max_size'] ?? 2048;
-
-        if (empty($files)) {
-            throw new Exception("No files uploaded");
-        }
-
-        $files = is_array($files) ? $files : [$files];
-
-        $uploadedFiles = [];
-
-        foreach ($files as $file) {
-            $extension = strtolower($file->getClientOriginalExtension());
-
-            // Check file type and size
-            if (!in_array($extension, $allowedTypes) || $file->getSize() / 1024 > $maxSize) {
-                continue;
+            // Check file size
+            if ($file->getSize() / 1024 > $maxSize) {
+                throw new \InvalidArgumentException("File exceeds maximum size of {$maxSize} KB.");
             }
 
             // Create unique filename
-            $filename = $prefix . now()->format('Y-m-d_H-i-s') . '_' . Str::random(8) . '.' . $extension;
+            $filename = $prefix .
+                now()->format('Y-m-d_H-i-s') .
+                '_' . Str::random(8) . '.' .
+                $file->getClientOriginalExtension();
 
             // Save file
-            $path = $file->storeAs($folder, $filename, 'public');
+            try {
+                $path = $file->storeAs($folder, $filename, 'public');
+            } catch (RuntimeException $e) {
+                throw new RuntimeException("Failed to upload file: " . $e->getMessage());
+            }
 
-            // Add file URL to array
-            $uploadedFiles[] = Storage::url($path);
+            return Storage::url($path);
+
+        } catch (\Throwable $e) {
+            report($e);
+            throw $e;
         }
-
-        if (empty($uploadedFiles)) {
-            throw new Exception("No valid files uploaded or files did not meet requirements.");
-        }
-
-        return $uploadedFiles;
     }
 }

@@ -19,9 +19,9 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
 
-        Branche::factory()->count(5)->create();
+        //Branche::factory()->count(5)->create();
         Employee::factory()->count(20)->create();
-        StandardSubscription::factory()->count(20)->create();
-        Subscriber::factory()->count(1000)->create();
+        //StandardSubscription::factory()->count(20)->create();
+        //Subscriber::factory()->count(1000)->create();
     }
 }

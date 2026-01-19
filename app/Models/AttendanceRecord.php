@@ -10,7 +10,7 @@ class AttendanceRecord extends Model
 {
     use HasFactory;
     public $timestamps = false;
-protected $fillable = [
+    protected $fillable = [
         'date_time',
         'subscriber_id',
         'branche_id',
@@ -29,5 +29,5 @@ protected $fillable = [
     {
         return $this->belongsTo(Branche::class);
     }
-    
+
 }

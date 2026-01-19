@@ -30,6 +30,7 @@
                         <hr>
                         <div class="d-grid cold-md-12">
                             <button class="btn btn-outline-primary mt-2" type="submit">login</button>
+                            <a class="btn btn-outline-success mt-2" href="{{ route('register') }}">register</a>
                         </div>
                     </div>
 

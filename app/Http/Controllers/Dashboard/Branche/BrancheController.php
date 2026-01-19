@@ -54,13 +54,13 @@ class BrancheController extends Controller
 
     public function destroy(Branche $branche)
     {
-        if($branche->Subscribers()->count() > 0 ){
+        if($branche->subscribers()->count() > 0 ){
             return redirect()->back()->with('error', 'Cannot delete branch with associated subscribers.');
         }
         if($branche->employees()->count() > 0 ){
             return redirect()->back()->with('error', 'Cannot delete branch with associated employees.');
         }
-        if($branche->AttendanceRecords()->count() > 0){
+        if($branche->attendanceRecords()->count() > 0){
             return redirect()->back()->with('error', 'Cannot delete branch with associated attendance records.');
         }
         $branche->delete();

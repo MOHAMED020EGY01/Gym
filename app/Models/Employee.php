@@ -12,13 +12,17 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Employee extends User
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes , TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
      */
+    const STATUS = [
+        'active' => 'active',
+        'inactive' => 'inactive',
+    ];
     const TYPE_SALARY = [
         'daily' => 'daily',
         'weekly' => 'weekly',
@@ -31,8 +35,14 @@ class Employee extends User
         'password',
         'image',
         'branche_id',
+        'role_id',
         'type_salary',
-        'amount_due'
+        'amount_due',
+        'lastActive',
+        'status'
+    ];
+    protected $casts = [
+        'lastActive' => 'datetime',
     ];
     /**
      * The attributes that should be hidden for serialization.
@@ -79,18 +89,24 @@ class Employee extends User
 
     }
 
-
     //********** Relation **********//
     public function branche()
     {
         return $this->belongsTo(Branche::class)->withDefault();
     }
-
     public function payrolls()
     {
         return $this->hasMany(Payroll::class, 'employee_id', 'id');
     }
 
+    public function role()
+    {
+        return $this->belongsTo(
+            Role::class,
+            'role_id',
+            'id'
+        )->withDefault();
+    }
 
     //********** Attribute **********//
     public function getDefaultImageAttribute()

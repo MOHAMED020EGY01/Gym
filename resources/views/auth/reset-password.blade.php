@@ -5,7 +5,7 @@
                 <h2>reset password</h2>
             </div>
             <div class="card-body">
-                <form action="{{ route('reset-password') }}" method="POST">
+                <form action="{{ route('password.update') }}" method="POST">
                     @csrf
                     <div class="row">
                         <div class="cold-md-12 my-2">

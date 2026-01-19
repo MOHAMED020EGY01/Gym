@@ -6,26 +6,21 @@ use App\Actions\File\Fileload;
 use App\DTOs\EmployeeData;
 use App\Models\Employee;
 use App\Repositories\EmployeeRepository;
-
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class EmployeeService
 {
-    private $perPage = 15;
+    private int $perPage = 15;
 
     public function __construct(
         protected EmployeeRepository $employeeRepository,
         protected Fileload $fileload
-    ) {
-    }
+    ) {}
 
-    /**
-     * Summary of getEmployeesForDashboard
-     * @param array $filters
-     * @return array{branches: \Illuminate\Support\Collection, employees: \Illuminate\Contracts\Pagination\LengthAwarePaginator, total: int, typeSalaries: array}
-     */
     public function getEmployeesForDashboard(array $filters): array
     {
         return [
@@ -35,7 +30,7 @@ class EmployeeService
             'typeSalaries' => $this->employeeRepository->getTypeSalaries(),
         ];
     }
-    public function getEmployeesForTreashed(array $filters): array
+    public function getEmployeesForTrashed(array $filters): array
     {
         return [
             'employees' => $this->employeeRepository->getPaginatedFilteredTrashed($filters, $this->perPage),
@@ -51,35 +46,32 @@ class EmployeeService
      */
     public function createEmployee(EmployeeData $data): array
     {
-         DB::transaction(function () use ($data) {
-            $imagePath = null;
-            if ($data->image) {
-                $imageNew = $this->fileload->uploadSingle($data->image, ['folder' => 'employee']);
-                if ($imageNew['status']) {
-                    $imagePath = $imageNew['data'];
-                } else {
-                    return [
-                        'status' => $imageNew['status'],
-                        'message' => $imageNew['message'],
-                    ];
-                }
-            }
+        try {
+            return DB::transaction(function () use ($data) {
 
-            $employee = $this->employeeRepository->create([
-                'name' => $data->name,
-                'phone' => $data->phone,
-                'password' => Hash::make($data->password),
-                'branche_id' => $data->branche_id ?? null,
-                'type_salary' => $data->type_salary,
-                'amount_due' => $data->amount_due ?? 0,
-                'image' => $imagePath,
-            ]);
+                $imagePath = $data->image ? $this->fileload
+                    ->uploadSingle($data->image, ['folder' => 'employee']) : null;
 
-            if($employee){
-                return $this->message('Employee created successfully',true);
-            }
-        });
-        return $this->message('Employee not created',false);
+                $this->employeeRepository->create([
+                    'name'        => $data->name,
+                    'phone'       => $data->phone,
+                    'password'    => Hash::make($data->password),
+                    'branche_id'  => $data->branche_id ?? null,
+                    'type_salary' => $data->type_salary,
+                    'amount_due'  => $data->amount_due ?? 0,
+                    'image'       => $imagePath,
+                ]);
+
+
+                return $this->message('Employee created successfully', true);
+            });
+        } catch (Throwable $e) {
+            report($e);
+            return $this->message(
+                'Employee not created: ' . $e->getMessage(),
+                false
+            );
+        }
     }
 
     /**
@@ -90,38 +82,43 @@ class EmployeeService
      */
     public function updateEmployee(Employee $employee, EmployeeData $data): array
     {
-        DB::transaction(function () use ($employee, $data) {
-            $updateData = [
-                'name' => $data->name,
-                'phone' => $data->phone,
-                'branche_id' => $data->branche_id ?? null,
-                'type_salary' => $data->type_salary,
-                'amount_due' => $data->amount_due,
-            ];
+        try {
+            return DB::transaction(function () use ($employee, $data) {
+                $updateData = [
+                    'name'       => $data->name,
+                    'phone'      => $data->phone,
+                    'branche_id' => $data->branche_id ?? null,
+                    'type_salary' => $data->type_salary,
+                    'amount_due' => $data->amount_due,
+                    'status'     => $data->status,
+                    'role_id'    => $data->role_id,
+                ];
 
-            if ($data->password) {
-                $updateData['password'] = Hash::make($data->password);
-            }
-
-            $oldImage = $employee->image;
-            $newImage['status'] = false;
-            if ($data->image) {
-                $newImage = $this->updateImage($data->image);
-                if ($newImage['status']) {
-                    $updateData['image'] = $newImage['data'];
+                $oldImage = $employee->image;
+                $newImage = null;
+                if ($data->image) {
+                    $newImage = $this->fileload
+                        ->uploadSingle($data->image, ['folder' => 'employee']);
+                    $updateData['image'] = $newImage;
                 }
-            }
 
-            $result = $this->employeeRepository->update($employee, $updateData);
+                $this->employeeRepository->update($employee, $updateData);
 
-            if ($result) {
-                if ($newImage['status']) {
+                if ($newImage) {
                     $this->deleteImage($oldImage);
                 }
-                return $this->message('Employee updated successfully',true);
-            }
-        });
-        return $this->message('Employee not updated ',false);
+                return $this->message(
+                    'Employee updated successfully',
+                    true
+                );
+            });
+        } catch (Throwable $e) {
+            report($e);
+            return $this->message(
+                'Employee not updated: ' . $e->getMessage(),
+                false
+            );
+        }
     }
 
     /**
@@ -131,13 +128,18 @@ class EmployeeService
      */
     public function deleteEmployee(Employee $employee): array
     {
-        DB::transaction(function () use ($employee) {
-            $result = $this->employeeRepository->delete($employee);
-            if ($result) {
-                return $this->message('Employee deleted successfully',true);
-            }
-        });
-        return $this->message('Employee not deleted',false);
+        try {
+            return DB::transaction(function () use ($employee) {
+                $this->employeeRepository->delete($employee);
+                return $this->message('Employee deleted successfully', true);
+            });
+        } catch (Throwable $e) {
+            report($e);
+            return $this->message(
+                'Employee not deleted: ' . $e->getMessage(),
+                false
+            );
+        }
     }
     /**
      * Summary of restored
@@ -146,19 +148,28 @@ class EmployeeService
      */
     public function restored(int $id): array
     {
-        DB::transaction(function () use ($id) {
-            $employee = $this->employeeRepository->findTrashedById($id);
-            if (!$employee) {
-                return $this->message('Employee not found',false);
-            }
-            $result = $this->employeeRepository->restore($employee);
-            if ($result) {
+        try {
+            return DB::transaction(function () use ($id) {
+                $employee = $this->employeeRepository->findTrashedById($id);
+                if (!$employee) {
+                    throw new RuntimeException("Employee not found");
+                }
+                $this->employeeRepository->restore($employee);
+
                 $employee->restored_at = now();
                 $employee->save();
-                return $this->message('Employee restored successfully',true);
-            }
-        });
-        return $this->message('Employee not restored',false);
+                return $this->message(
+                    'Employee restored successfully',
+                    true
+                );
+            });
+        } catch (Throwable $e) {
+            report($e);
+            return $this->message(
+                'Employee not restored: ' . $e->getMessage(),
+                false
+            );
+        }
     }
 
     /**
@@ -166,46 +177,45 @@ class EmployeeService
      * @param int $id
      * @return array
      */
-    public function ForceDeleteEmployee(int $id): array
+    public function forceDeleteEmployee(int $id): array
     {
-        DB::transaction(function () use ($id) {
-            $employee = $this->employeeRepository->findTrashedById($id);
-            if (!$employee) {
-                return $this->message('Employee not found',false);
-            }
-            $oldImage = $employee->image;
-            $result = $this->employeeRepository->forceDelete($employee);
+        try {
+            return DB::transaction(function () use ($id) {
+                $employee = $this->employeeRepository->findTrashedById($id);
+                if (!$employee) {
+                    throw new RuntimeException("Employee not found");
+                }
+                $oldImage = $employee->image;
+                $this->employeeRepository->forceDelete($employee);
 
-            if ($result) {
                 $this->deleteImage($oldImage);
-                return $this->message('Employee force delete successfully', true);
-            }
-        });
-        return $this->message('Employee not force deleted', false);
+                return $this->message(
+                    'Employee force delete successfully',
+                    true
+                );
+            });
+        } catch (Throwable $e) {
+            report($e);
+            return $this->message(
+                'Employee not force deleted: ' . $e->getMessage(),
+                false
+            );
+        }
     }
 
     //****************** Helper Functions ****************** *//
     private function deleteImage(?string $path): void
     {
-        if ($path && file_exists(public_path($path))) {
-            unlink(public_path($path));
+        if ($path) {
+            $path = str_replace('storage/', '', $path);
+            if(Storage::disk('public')->exists($path)){
+                Storage::disk('public')->delete($path);
+            }
         }
     }
 
-    private function updateImage(UploadedFile $data): array
+    public function message(string $message, bool $status = false): array
     {
-        $imageNew = $this->fileload->uploadSingle($data, ['folder' => 'employee']);
-        if ($imageNew['status']) {
-            return $this->message($imageNew['message'], true);
-        }
-        return $this->message($imageNew['message'], false);
-    }
-
-    public function message(string $message, bool $type = false): array
-    {
-        return [
-            'status' => $type,
-            'message' => $message,
-        ];
+        return compact('status', 'message');
     }
 }

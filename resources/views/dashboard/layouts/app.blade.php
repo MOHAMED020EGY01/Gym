@@ -84,17 +84,24 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('role.index') ? 'active' : '' }}"
+                        href="{{ route('role.index') }}">
+                        <i class="fas fa-cog me-2"></i> roles
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('setting') ? 'active' : '' }}"
                         href="{{ route('setting') }}">
                         <i class="fas fa-cog me-2"></i> {{ __('navbar/navbar.SETTINGS') }}
                     </a>
                 </li>
                 <li class="nav-item">
-                    <form action="{{ route('logout') }}" method="post">
+                    <a href="javascript:void(0);" class="nav-link"
+                        onclick="event.preventDefault();document.getElementById('logout-form').submit();">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                    <form id="logout-form" class="d-none" action="{{ route('logout') }}" method="post">
                         @csrf
-                        <button type="submit" class="nav-link">
-                            <i class="fas fa-cog me-2"></i> Logout
-                        </button>
                     </form>
                 </li>
             </ul>
@@ -110,14 +117,15 @@
                 </button>
                 <div class="d-flex gap-1 my-2">
                     <div class="input-group">
-                        <label class="input-group-text" for="categorySelect">{{ __('navbar/navbar.LANGUAGE') }}</label>
-                        <select class="form-select" id="categorySelect">
-                            <form method="POST" action="{{ route('set.locale') }}">
-                                @csrf
-                                <button name="locale" value="ar">AR</button>
-                                <button name="locale" value="en">EN</button>
-                            </form>
-                        </select>
+                        <form method="POST" action="{{ route('set.locale') }}">
+                            @csrf
+                            <button
+                                class="btn btn-{{ app()->getLocale() == 'ar' ? 'success' : 'outline-success' }} p-2 mx-2"
+                                name="locale" value="ar">AR</button>
+                            <button
+                                class="btn btn-{{ app()->getLocale() == 'en' ? 'success' : 'outline-success' }} p-2 mx-2"
+                                name="locale" value="en">EN</button>
+                        </form>
                     </div>
                     <button class="btn btn-dark p-2 mx-2" id="toggleDarkMode">
                         <i id="moon" class="fa-solid fa-moon fa-2xl"></i>

@@ -9,6 +9,7 @@
                 <th>{{ __('tableEmployee/employee.TYPE_SALARY') }}</th>
                 <th>{{ __('tableEmployee/employee.BRANCHES') }}</th>
                 <th>{{ __('tableEmployee/employee.Amount_due') }}</th>
+                <th>Last Active</th>
                 <th>{{ __('tableEmployee/employee.OPERATIONS') }}</th>
             </tr>
         </thead>
@@ -22,7 +23,7 @@
                     <td>{{ $employee->name }}</td>
                     <td>{{ $employee->phone }}</td>
                     <td>
-                        @if($employee->status)
+                        @if($employee->status == 'active')
                             <span class="badge bg-success">{{ __('tableEmployee/employee.ACTIVE') }}</span>
                         @else
                             <span class="badge bg-danger">{{ __('tableEmployee/employee.INACTIVE') }}</span>
@@ -36,6 +37,9 @@
                     </td>
                     <td>
                         {{ $employee->amount_due }}
+                    </td>
+                    <td>
+                        {{ $employee->lastActive?->diffForHumans() }}
                     </td>
                     <td>
                         <button class="edit-form-Employee" type="button" modal="true" data-id="{{ $employee->id }}"

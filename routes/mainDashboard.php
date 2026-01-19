@@ -11,6 +11,7 @@ require __DIR__.'/dashboard/attendanceRecord.php';
 require __DIR__.'/dashboard/branches.php';
 require __DIR__.'/dashboard/pay.php';
 require __DIR__.'/dashboard/subscriber.php';
+require __DIR__.'/dashboard/roles.php';
 
 Route::group([
     'middleware' => ['password.confirm']

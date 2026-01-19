@@ -18,10 +18,10 @@ Route::post('/set-locale', function () {
     session(['locale' => request('locale')]);
     return back();
 })->name('set.locale');
-
+Route::view('unauthorized', 'error/unauthorized')->name('unauthorized');
 Route::group(
     [
-        'middleware' => ['auth']
+        'middleware' => ['auth','checkActive','lastActive','setLocale']
     ],
     function () {
         require __DIR__ . '/PDF/pdf.php';

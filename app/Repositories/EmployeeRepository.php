@@ -7,6 +7,8 @@ use App\Models\Employee;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
+use RuntimeException;
+use Throwable;
 
 class EmployeeRepository
 {
@@ -16,9 +18,13 @@ class EmployeeRepository
     const CACHE_BRANCH_LIST = 'system.branches.list';
     public function getPaginatedFiltered(array $filters, int $perPage = 15): LengthAwarePaginator
     {
-        $key = 'system.employee.paginated.' . md5(json_encode($filters));
+        $key = 'system.employee.paginated.' . md5(json_encode([
+            'filters' => $filters,
+            'perPage' => $perPage,
+            'page' => request('page', 1),
+        ]));
 
-        $this->cacheStore($key,self::CACHE_PAGINATED_KEYS);
+        $this->cacheStore($key, self::CACHE_PAGINATED_KEYS);
         return Cache::rememberForever(
             $key,
             fn() => Employee::query()
@@ -27,44 +33,90 @@ class EmployeeRepository
                 ->orderBy('created_at', 'desc')
                 ->paginate($perPage)
         );
-
     }
     public function getPaginatedFilteredTrashed(array $filters, int $perPage = 15)
     {
-        $key = 'system.employee.paginated.' . md5(json_encode($filters));
+        $key = 'system.employee.paginated.' . md5(json_encode([
+            'filters' => $filters,
+            'perPage' => $perPage,
+            'page' => request('page', 1),
+        ]));
 
-        $this->cacheStore($key,self::CACHE_PAGINATED_KEYS);
+        $this->cacheStore($key, self::CACHE_PAGINATED_KEYS);
 
         return Cache::rememberForever(
             $key,
             fn() => Employee::onlyTrashed()
-            ->with(['branche'])
-            ->filter($filters)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage)
+                ->with(['branche'])
+                ->filter($filters)
+                ->orderBy('created_at', 'desc')
+                ->paginate($perPage)
         );
+    }
+
+    public function getTrashedEmployees(): Collection
+    {
+        return Employee::onlyTrashed()->get();
+    }
+
+    public function findTrashedById(int $id): ?Employee
+    {
+        return Employee::onlyTrashed()->find($id);
     }
 
     public function create(array $data): Employee
     {
-        return Employee::create($data);
-    }
-
-    public function update(Employee $employee, array $data): bool
-    {
-        $employee->fill($data);
-        if ($employee->isDirty()) {
-            $employee->save();
-            return true;
+        try {
+           return Employee::create($data);
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Failed to create employee");
         }
-        return false;
     }
 
-    public function delete(Employee $employee): bool
+    public function update(Employee $employee, array $data): void
     {
-        return $employee->delete();
+        try {
+            $employee->fill($data);
+            if ($employee->isDirty()) {
+               $employee->save();
+            }
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Failed to update employee");
+        }
     }
 
+    public function delete(Employee $employee)
+    {
+        try {
+            $employee->delete();
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Failed to delete employee");
+        }
+    }
+
+
+    public function forceDelete(Employee $employee)
+    {
+        try {
+            $employee->forceDelete();
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Failed to force delete employee");
+        }
+    }
+    public function restore(Employee $employee)
+    {
+        try {
+            $employee->restore();
+            return true;
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Failed to restore employee");
+        }
+    }
     public function getTypeSalaries(): array
     {
         return Employee::TYPE_SALARY;
@@ -93,36 +145,11 @@ class EmployeeRepository
         );
     }
 
-    /**
-     * Summary of getEmployeeTrashed
-     * @return Collection|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection
-     */
-    public function getTrashedEmployees(): Collection
-    {
-        return Employee::onlyTrashed()->get();
-    }
 
-    /**
-     * Summary of getEmployeeTrashedById
-     * @param int $id
-     * @return object|\Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Model|\Illuminate\Database\Query\Builder
-     */
-    public function findTrashedById(int $id): ?Employee
-    {
-        return Employee::onlyTrashed()->find($id);
-    }
 
-    public function forceDelete(Employee $employee): bool
-    {
-        return $employee->forceDelete();
-    }
-    public function restore(Employee $employee): bool
-    {
-        return $employee->restore();
-    }
 
     //************************** Helper Functions ************************** */
-    private function cacheHelper($key, $callback)
+    private function cacheHelper(string  $key, callable  $callback)
     {
         $result = cache()->rememberForever(
             $key,
@@ -130,12 +157,12 @@ class EmployeeRepository
         );
         return $result;
     }
-    private function cacheStore($key,$nameKey)
+    private function cacheStore($key, $nameKey)
     {
         $keys = Cache::get($nameKey, []);
         if (!in_array($key, $keys)) {
             $keys[] = $key;
-            Cache::forever( $nameKey, $keys);
+            Cache::forever($nameKey, $keys);
         }
     }
 }

@@ -23,12 +23,12 @@ class Branche extends Model
         return $this->hasMany(Employee::class)->withTrashed();
     }
 
-    public function Subscribers()
+    public function subscribers()
     {
         return $this->hasMany(Subscriber::class);
     }
 
-    public function AttendanceRecords()
+    public function attendanceRecords()
     {
         return $this->hasMany(AttendanceRecord::class);
     }

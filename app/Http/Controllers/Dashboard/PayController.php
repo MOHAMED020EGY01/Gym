@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Log;
 
 class PayController extends Controller
 {
-    
-    //  فاكشن هذه بتعمل ايه ؟
     public function allPlan($subscriberId)
     {
         $subscriber = ModelsSubscriber::

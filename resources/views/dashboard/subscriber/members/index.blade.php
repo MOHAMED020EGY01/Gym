@@ -3,9 +3,7 @@
 @section('content')
 @section('styles')
     <link rel="stylesheet" href="{{ asset('css/Model/style.css') }}">
-    </link>
     <link rel="stylesheet" href="{{ asset('css/SearchTool/Search.css') }}">
-
 @endsection
 
 

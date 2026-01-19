@@ -10,10 +10,13 @@ class EmployeeData
         public readonly string $name,
         public readonly string $phone,
         public readonly ?string $password,
-        public readonly ?int $branche_id,
+        public readonly ?string $status,
         public readonly ?string $type_salary,
+        public readonly ?int $branche_id,
         public readonly ?float $amount_due,
         public ?UploadedFile $image = null,
+
+        public readonly ?string $role_id,
     ) {}
 
     public static function fromRequest(Request $request): self
@@ -25,7 +28,10 @@ class EmployeeData
             branche_id: $request->validated('branche_id'),
             type_salary: $request->validated('type_salary'),
             amount_due: $request->validated('amount_due'),
+            status: $request->validated('status'),
             image: $request->file('image'),
+
+            role_id: $request->validated('role_id'),
         );
     }
 }

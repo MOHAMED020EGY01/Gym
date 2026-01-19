@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\dashboard\Employee;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
 use App\Service\EmployeeService;
 use Illuminate\Http\Request;
 
@@ -11,14 +10,13 @@ class TrashedEmployeeController extends Controller
 {
     public function __construct(
         protected EmployeeService $employeeService
-    ){}
-    public function trashed()
+    ) {}
+    public function trashed(Request $request)
     {
-        $employee = Employee::onlyTrashed()->paginate(7);
-        $TotalEmployee = $employee->total();
+        $employee = $this->employeeService->getEmployeesForTrashed($request->all());
         return view('dashboard.employee.trash.index', [
-            'employees' => $employee,
-            'TotalEmployee' => $TotalEmployee,
+            'employees' => $employee['employees'],
+            'TotalEmployee' => $employee['total'],
         ]);
     }
     public function restored($id)
@@ -28,9 +26,7 @@ class TrashedEmployeeController extends Controller
     }
     public function forceDelete($id)
     {
-        $employee = Employee::onlyTrashed()->findOrFail($id);
-        $employee->forceDelete();
+        $this->employeeService->forceDeleteEmployee($id);
         return redirect()->route('employee.trashed');
     }
-
 }

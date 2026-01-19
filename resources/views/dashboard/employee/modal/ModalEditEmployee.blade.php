@@ -77,6 +77,38 @@
                             <span id="error-type_salary" class="invalid-feedback"></span>
                         </div>
 
+                        <!-- Role  -->
+                        <div class="col-md-6">
+                            <label for="role_id" class="form-label">
+                                <i class="fas fa-user-shield me-1"></i>
+                            </label>
+                            <x-foromAjax.select
+                                id="role_id"
+                                name="role_id"
+                                :options="$roles"
+                                class="form-select"
+                                value="{{ $employee->role_id }}"
+                                default="true"
+                                placeholder="No ROLE?"
+                                required/>
+                            <span id="error-status" class="invalid-feedback"></span>
+                        </div>
+
+                        <!-- حاله  -->
+                        <div class="col-md-6">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-money-bill-wave me-1"></i>
+                            </label>
+                            <x-foromAjax.select
+                                id="status"
+                                name="status"
+                                :options="$status"
+                                class="form-select"
+                                value="{{ $employee->status }}"
+                                required/>
+                            <span id="error-status" class="invalid-feedback"></span>
+                        </div>
+
                         <!-- المبلغ المستحق -->
                         <div class="col-md-6">
                             <label for="amount_due" class="form-label">

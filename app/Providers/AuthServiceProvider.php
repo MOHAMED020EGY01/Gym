@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 // use Illuminate\Support\Facades\Gate;
+use App\Models\Employee;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -21,8 +23,16 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->registerPolicies();
+        foreach (config('abilities') as $ability) {
+            Gate::define($ability, function (Employee $employee) use ($ability) {
+                foreach ($employee->roles as $role) {
+                    if (in_array($ability, $role->abilities)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
 
-        
     }
 }
