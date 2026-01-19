@@ -31,38 +31,54 @@ class EmployeeController extends Controller
 
     public function store(StoreEmployeeRequest $request): JsonResponse
     {
-        $this->employeeService->createEmployee(
-            EmployeeData::fromRequest($request)
-        );
-
+        $result = $this->employeeService->createEmployee(EmployeeData::fromRequest($request));
+        if ($result['status']) {
+            return response()->json([
+                'status' => 201,
+                'message' => $result['message'],
+                'location' => route('employee.index'),
+            ]);
+        }
         return response()->json([
-            'status' => 200,
-            'message' => 'Employee created successfully',
+            'status' => 404,
+            'message' => $result['message'],
             'location' => route('employee.index'),
         ]);
     }
 
     public function update(UpdateEmployeeRequest $request, Employee $employee): JsonResponse
     {
-        $this->employeeService->updateEmployee(
+        $result = $this->employeeService->updateEmployee(
             $employee,
             EmployeeData::fromRequest($request)
         );
-
+        if ($result['status']) {
+            return response()->json([
+                'status' => 200,
+                'message' => 'Employee updated successfully',
+                'location' => route('employee.index'),
+            ]);
+        }
         return response()->json([
-            'status' => 200,
-            'message' => 'Employee updated successfully',
+            'status' => 404,
+            'message' => $result['message'],
             'location' => route('employee.index'),
         ]);
     }
 
     public function destroy(Employee $employee): JsonResponse
     {
-        $this->employeeService->deleteEmployee($employee);
-
+        $result = $this->employeeService->deleteEmployee($employee);
+        if ($result['status']) {
+            return response()->json([
+                'status' => 200,
+                'message' => 'Employee deleted successfully',
+                'location' => route('employee.index'),
+            ]);
+        }
         return response()->json([
-            'status' => 200,
-            'message' => 'Employee deleted successfully',
+            'status' => 404,
+            'message' => $result['message'],
             'location' => route('employee.index'),
         ]);
     }

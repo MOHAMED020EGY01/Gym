@@ -61,13 +61,19 @@ class EmployeeRepository
 
     public function findTrashedById(int $id): ?Employee
     {
-        return Employee::onlyTrashed()->find($id);
+        try {
+            return Employee::onlyTrashed()->find($id);
+
+        } catch (Throwable $e) {
+            report($e);
+            throw new RuntimeException("Employee not found");
+        }
     }
 
     public function create(array $data): Employee
     {
         try {
-           return Employee::create($data);
+            return Employee::create($data);
         } catch (Throwable $e) {
             report($e);
             throw new RuntimeException("Failed to create employee");
@@ -79,7 +85,7 @@ class EmployeeRepository
         try {
             $employee->fill($data);
             if ($employee->isDirty()) {
-               $employee->save();
+                $employee->save();
             }
         } catch (Throwable $e) {
             report($e);
